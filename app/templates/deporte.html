@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ deporte.nombre }}</h1>
+<div class="detalle-imagen">{% include 'svg/' ~ deporte.imagen %}</div>
+<p>{{ deporte.descripcion }}</p>
+<h2>Beneficios</h2>
+<ul>
+    {% for b in deporte.beneficios %}
+    <li>{{ b }}</li>
+    {% endfor %}
+</ul>
+<a href="{{ url_for('deportes') }}"><button class="bc">Volver a deportes</button></a>
+{% endblock %}

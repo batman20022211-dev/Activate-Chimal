@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+
+{% macro ejercicio_item(e) %}
+<div class="rut-ej">
+    <span class="rut-ej-emoji">{{ e.emoji }}</span>
+    <div class="rut-ej-texto">
+        <strong>{{ e.nombre }}</strong>
+        {% if e.series is defined %}
+        <span class="rut-ej-dosis">{{ e.series }}&nbsp;series × {{ e.repeticiones }} · descanso {{ e.descanso }}&nbsp;s</span>
+        {% elif e.detalle is defined %}
+        <span class="rut-ej-dosis">{{ e.detalle }}</span>
+        {% endif %}
+        <small>{{ e.como }}</small>
+    </div>
+</div>
+{% endmacro %}
+
+{% block content %}
+<h1>Mi rutina</h1>
+{% for mensaje in get_flashed_messages() %}
+<p class="mensaje-flash">{{ mensaje }}</p>
+{% endfor %}
+
+<div class="rut-aviso" role="note">
+    <strong>⚠️ Importante</strong>
+    <p>{{ aviso }}</p>
+</div>
+
+{% if modo == "cuestionario" %}
+<p>Cuéntanos sobre ti y armamos una rutina para ti.</p>
+
+<form class="rut-form" action="{{ url_for('crear_rutina') }}" method="POST" id="formRutina">
+
+    <fieldset>
+        <legend>1. ¿Qué quieres lograr?</legend>
+        <div class="rut-opciones">
+            {% for clave, o in opciones.objetivos.items() %}
+            <label class="rut-opcion">
+                <input type="radio" name="objetivo" value="{{ clave }}" required {{ 'checked' if r.objetivo == clave }}>
+                <span class="rut-tarjeta">
+                    <span class="rut-emoji">{{ o.emoji }}</span>
+                    <strong>{{ o.nombre }}</strong>
+                    <small>{{ o.desc }}</small>
+                </span>
+            </label>
+            {% endfor %}
+        </div>
+    </fieldset>
+
+    <fieldset>
+        <legend>2. ¿Cómo está tu condición hoy?</legend>
+        {% if ejercicio_registro %}
+        <p class="rut-ayuda">En tu registro dijiste {{ 'que sí' if ejercicio_registro|lower in ['sí', 'si'] else 'que no' }} haces ejercicio frecuentemente. Lo usamos como punto de partida; cámbialo si no es así.</p>
+        {% endif %}
+        <div class="rut-opciones">
+            {% for clave, n in opciones.niveles.items() %}
+            <label class="rut-opcion">
+                <input type="radio" name="nivel" value="{{ clave }}" required {{ 'checked' if r.nivel == clave }}>
+                <span class="rut-tarjeta">
+                    <strong>{{ n.nombre }}</strong>
+                    <small>{{ n.desc }}</small>
+                </span>
+            </label>
+            {% endfor %}
+        </div>
+    </fieldset>
+
+    <fieldset>
+        <legend>3. ¿Qué días puedes entrenar?</legend>
+        <p class="rut-ayuda">Elige entre 2 y 6 días.</p>
+        <div class="rut-dias">
+            {% for num, nombre, corto in opciones.dias %}
+            <label class="rut-dia" title="{{ nombre }}">
+                <input type="checkbox" name="dias" value="{{ num }}" {{ 'checked' if num in r.dias }}>
+                <span>{{ corto }}</span>
+            </label>
+            {% endfor %}
+        </div>
+    </fieldset>
+
+    <fieldset>
+        <legend>4. ¿Dónde vas a entrenar?</legend>
+        <div class="rut-opciones">
+            {% for clave, l in opciones.lugares.items() %}
+            <label class="rut-opcion">
+                <input type="radio" name="lugar" value="{{ clave }}" required {{ 'checked' if r.lugar == clave }}>
+                <span class="rut-tarjeta">
+                    <span class="rut-emoji">{{ l.emoji }}</span>
+                    <strong>{{ l.nombre }}</strong>
+                    <small>{{ l.desc }}</small>
+                </span>
+            </label>
+            {% endfor %}
+        </div>
+    </fieldset>
+
+    <fieldset>
+        <legend>5. ¿Cuánto tiempo tienes por sesión?</legend>
+        <select name="minutos" required>
+            {% for m in opciones.minutos %}
+            <option value="{{ m }}" {{ 'selected' if r.minutos == m }}>{{ m }} minutos</option>
+            {% endfor %}
+        </select>
+    </fieldset>
+
+    <fieldset>
+        <legend>6. Preferencias</legend>
+        <label class="rut-check">
+            <input type="checkbox" name="sin_impacto" value="1" {{ 'checked' if r.sin_impacto }}>
+            <span>Prefiero ejercicios sin saltos ni impacto</span>
+        </label>
+        <label class="rut-check">
+            <input type="checkbox" name="cuidado" value="1" {{ 'checked' if r.cuidado }}>
+            <span>Quiero ir con más cuidado (molestias, lesión o indicación médica)</span>
+        </label>
+    </fieldset>
+
+    <label class="rut-check rut-acepto">
+        <input type="checkbox" name="acepto" value="1" required>
+        <span>Entiendo que esta rutina no está comprobada por un profesional y que, si tengo dudas, debo consultar a un médico o entrenador.</span>
+    </label>
+
+    <button class="bc" type="submit">Crear mi rutina</button>
+    {% if request.args.get('nueva') %}
+    <p><a class="rut-enlace" href="{{ url_for('mi_rutina') }}">← Volver a mi rutina</a></p>
+    {% endif %}
+</form>
+
+<script>
+(function () {
+    const form = document.getElementById("formRutina");
+    if (!form) return;
+    const dias = form.querySelectorAll('input[name="dias"]');
+    function revisar() {
+        const n = form.querySelectorAll('input[name="dias"]:checked').length;
+        dias[0].setCustomValidity(n < 2 || n > 6 ? "Elige entre 2 y 6 días para entrenar." : "");
+    }
+    dias.forEach(d => d.addEventListener("change", revisar));
+    revisar();
+})();
+</script>
+
+{% else %}
+<div class="rut-resumen">
+    <span>{{ rutina.resumen.objetivo.emoji }} {{ rutina.resumen.objetivo.nombre }}</span>
+    <span>📈 {{ rutina.resumen.nivel }}</span>
+    <span>📅 {{ rutina.resumen.dias }} días</span>
+    <span>⏱️ ~{{ rutina.resumen.minutos }} min</span>
+    <span>{{ rutina.resumen.lugar.emoji }} {{ rutina.resumen.lugar.nombre }}</span>
+    {% if rutina.resumen.sin_impacto %}<span>🦶 Sin saltos</span>{% endif %}
+</div>
+
+{% for tipo, texto in rutina.avisos %}
+<div class="rut-aviso {{ 'rut-alerta' if tipo == 'alerta' }}"><p>{{ texto }}</p></div>
+{% endfor %}
+
+<div class="rut-acciones">
+    <form action="{{ url_for('variar_rutina') }}" method="POST">
+        <button class="bc" type="submit">🔄 Cambiar ejercicios</button>
+    </form>
+    <a class="bc boton-perfil" href="{{ url_for('mi_rutina', nueva=1) }}">✏️ Rehacer cuestionario</a>
+</div>
+
+<h2>Tu semana</h2>
+<div class="rut-semana">
+{% for d in rutina.semana %}
+    {% if d.sesion %}
+    {% set s = d.sesion %}
+    <details class="rut-dia-tarjeta" {{ 'open' if loop.index0 == rutina.semana|selectattr('sesion')|map(attribute='indice')|first }}>
+        <summary>
+            <span class="rut-dia-nombre">{{ d.dia }}</span>
+            <span class="rut-dia-sesion">{{ s.emoji }} {{ s.nombre }}</span>
+            <span class="rut-dia-tiempo">≈ {{ s.minutos }} min</span>
+        </summary>
+        <div class="rut-dia-cuerpo">
+            {% if s.nota %}<p class="rut-nota">💡 {{ s.nota }}</p>{% endif %}
+
+            <h3>🔥 Calentamiento</h3>
+            {% for e in s.calentamiento %}{{ ejercicio_item(e) }}{% endfor %}
+
+            {% if s.principal %}
+            <h3>{{ '🧘 Movilidad' if s.es_movilidad else '🏋️ Bloque principal' }}</h3>
+            {% for e in s.principal %}{{ ejercicio_item(e) }}{% endfor %}
+            {% endif %}
+
+            {% if s.cardio %}
+            {% set c = s.cardio %}
+            <h3>🏃 {{ c.titulo }} · {{ c.minutos }} min</h3>
+            {% if c.tipo == 'circuito' %}
+            <p class="rut-nota">Haz cada movimiento {{ c.trabajo }} s y descansa {{ c.descanso }} s. Repite el circuito unas {{ c.rondas }} {{ 'vez' if c.rondas == 1 else 'veces' }}. Si lo necesitas, descansa 1 minuto entre rondas.</p>
+            {% for e in c.movimientos %}{{ ejercicio_item(e) }}{% endfor %}
+            {% else %}
+            {{ ejercicio_item(c.actividad) }}
+            <p class="rut-nota">{{ c.intensidad }}</p>
+            {% endif %}
+            {% endif %}
+
+            {% if s.enfriamiento %}
+            <h3>🧘 Enfriamiento y estiramientos</h3>
+            {% for e in s.enfriamiento %}{{ ejercicio_item(e) }}{% endfor %}
+            {% endif %}
+        </div>
+    </details>
+    {% else %}
+    <div class="rut-descanso">
+        <span class="rut-dia-nombre">{{ d.dia }}</span>
+        <span>😴 {{ d.descanso }}</span>
+    </div>
+    {% endif %}
+{% endfor %}
+</div>
+<p class="rut-ayuda">Meta de pasos en la app: {{ '{:,}'.format(meta_pasos) }} al día. <a class="rut-enlace" href="{{ url_for('contador_pasos') }}">Registrar mis pasos</a></p>
+
+<h2>Cómo progresar (4 semanas)</h2>
+<ul class="rut-lista">
+    {% for p in rutina.progresion %}<li>{{ p }}</li>{% endfor %}
+</ul>
+
+<h2>Consejos</h2>
+<ul class="rut-lista">
+    {% for c in rutina.consejos %}<li>{{ c }}</li>{% endfor %}
+</ul>
+
+<div class="rut-aviso" role="note">
+    <strong>⚠️ Recuerda</strong>
+    <p>{{ aviso }}</p>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Mi avatar</h1>
+<div class="avatar-preview" id="preview" data-inicial='{{ avatar|tojson }}'></div>
+<p class="avatar-estado" id="estado" role="status" aria-live="polite">Tus cambios se guardan solos.</p>
+<div class="avatar-tabs" id="tabs"></div>
+<div class="avatar-estilos" id="estilos"></div>
+<div class="avatar-colores" id="colores"></div>
+<p><a class="bc boton-perfil" href="{{ url_for('perfil') }}">Editar mi avatar</a></p>
+
+<script src="{{ url_for('static', filename='avatar.js') }}"></script>
+<script>
+
+(function () {
+    var A = Avatar, CAT = A.CATALOGO, PAL = A.PALETAS;
+    var URL_GUARDAR = "{{ url_for('guardar_avatar') }}";
+    var preview = document.getElementById("preview");
+    var estado = document.getElementById("estado");
+
+    var cfg = A.normalizar(JSON.parse(preview.getAttribute("data-inicial")));
+    var categoria = "genero";
+
+    function copia(c) { return JSON.parse(JSON.stringify(c)); }
+
+    /* ----- Guardado automático en la cuenta ----- */
+    var temporizador = null, pendiente = false, enVuelo = false;
+
+    function avisar(texto) { estado.textContent = texto; }
+
+    function enviar(rapido) {
+        if (!pendiente) return;
+        if (enVuelo) return; // al terminar el envío actual se vuelve a revisar
+        pendiente = false;
+        enVuelo = true;
+        fetch(URL_GUARDAR, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(cfg),
+            keepalive: !!rapido
+        }).then(function (r) {
+            return r.json().then(function (d) { return { ok: r.ok && d.ok }; }, function () { return { ok: false }; });
+        }).catch(function () {
+            return { ok: false };
+        }).then(function (res) {
+            enVuelo = false;
+            if (!res.ok) {
+                pendiente = true;
+                avisar("No se pudo guardar. Se reintentará con tu próximo cambio.");
+            } else if (pendiente) {
+                enviar(false);
+            } else {
+                avisar("Avatar guardado ✓");
+            }
+        });
+    }
+
+    function programarGuardado() {
+        pendiente = true;
+        avisar("Guardando…");
+        clearTimeout(temporizador);
+        temporizador = setTimeout(function () { enviar(false); }, 450);
+    }
+
+    // Si cierran o cambian de página con un cambio sin enviar, se manda en ese momento.
+    function vaciar() {
+        if (pendiente) { clearTimeout(temporizador); enviar(true); }
+    }
+    window.addEventListener("pagehide", vaciar);
+    document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "hidden") vaciar();
+    });
+
+    /* ----- Dibujo ----- */
+    function dibujarAvatar() {
+        preview.innerHTML = A.svg(cfg, { vista: "completo", etiqueta: "Tu avatar" });
+    }
+
+    // Dibujo de una opción: el avatar actual con esa pieza puesta, recortado a la zona que cambia.
+    function miniatura(cat, clave) {
+        var prueba = copia(cfg);
+        prueba[cat] = clave;
+        if (cat === "calzado") prueba.inferior = "short"; // piernas al aire para que se vea el calzado
+        return A.svg(prueba, { vista: CAT[cat].vista });
+    }
+
+    function cambiar(cat, clave) {
+        cfg[cat] = clave;
+        dibujarAvatar();
+        dibujarEstilos();
+        programarGuardado();
+    }
+
+    function dibujarTabs() {
+        var tabs = document.getElementById("tabs");
+        tabs.innerHTML = "";
+        A.ORDEN.forEach(function (c) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.textContent = CAT[c].titulo;
+            b.className = c === categoria ? "activa" : "";
+            b.setAttribute("aria-pressed", c === categoria ? "true" : "false");
+            b.onclick = function () { categoria = c; dibujarControles(); };
+            tabs.appendChild(b);
+        });
+    }
+
+    function dibujarEstilos() {
+        var cont = document.getElementById("estilos");
+        cont.innerHTML = "";
+        var estilos = CAT[categoria].estilos;
+        if (!estilos) return;
+        var cat = categoria;
+        Object.keys(estilos).forEach(function (clave) {
+            var activo = cfg[cat] === clave;
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "avatar-estilo" + (activo ? " seleccionado" : "");
+            b.title = estilos[clave];
+            b.setAttribute("aria-label", estilos[clave]);
+            b.setAttribute("aria-pressed", activo ? "true" : "false");
+            b.innerHTML = miniatura(cat, clave);
+            b.onclick = function () { cambiar(cat, clave); };
+            cont.appendChild(b);
+        });
+    }
+
+    function dibujarColores() {
+        var cont = document.getElementById("colores");
+        cont.innerHTML = "";
+        var paleta = CAT[categoria].paleta;
+        if (!paleta) return;
+        var pieza = categoria;
+        PAL[paleta].forEach(function (color) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "avatar-color" + (cfg.colores[pieza] === color.toLowerCase() ? " seleccionado" : "");
+            b.style.background = color;
+            b.setAttribute("aria-label", "Color " + color);
+            b.onclick = function () {
+                cfg.colores[pieza] = color.toLowerCase();
+                dibujarAvatar();
+                dibujarControles();
+                programarGuardado();
+            };
+            cont.appendChild(b);
+        });
+        var libre = document.createElement("label");
+        libre.className = "avatar-color-libre";
+        libre.textContent = "Otro color";
+        var selector = document.createElement("input");
+        selector.type = "color";
+        selector.value = cfg.colores[pieza];
+        selector.addEventListener("input", function () {
+            cfg.colores[pieza] = selector.value.toLowerCase();
+            dibujarAvatar();
+            dibujarEstilos(); // las miniaturas usan los colores actuales
+            programarGuardado();
+        });
+        libre.appendChild(selector);
+        cont.appendChild(libre);
+    }
+
+    function dibujarControles() {
+        dibujarTabs();
+        dibujarEstilos();
+        dibujarColores();
+    }
+
+    dibujarAvatar();
+    dibujarControles();
+})();
+</script>
+{% endblock %}

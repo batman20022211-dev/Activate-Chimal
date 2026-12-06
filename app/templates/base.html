@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <title>Aplicacion web deportiva</title>
+    <meta name="sesion-iniciada" content="{{ 'si' if session.get('usuario_id') else 'no' }}">
+    <script src="{{ url_for('static', filename='tema.js') }}"></script>
+    <script src="{{ url_for('static', filename='script.js')}}" defer></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="google" content="notranslate">
+</head>
+<body class="{{ request.endpoint }}">
+
+    <header class="barra-superior">
+    <button class="hamburguesa" id="btnMenu" aria-label="Abrir menú" aria-expanded="false" onclick="toggleMenu()">
+        <span></span><span></span><span></span>
+    </button>
+</header>
+        <div class="menu-desplegable" id="menu">
+        {% if session.get('admin') %}
+        <a href="{{ url_for('admin_panel') }}">Panel de administración</a>
+        <a href="{{ url_for('noticias') }}">Noticias</a>
+        <a href="{{ url_for('salir') }}">Cerrar sesión</a>
+        {% else %}
+        <a href="{{ url_for('perfil') }}">Perfil</a>
+        <a href="{{ url_for('noticias') }}">Noticias</a>
+        <a href="{{ url_for('clasificacion') }}">Clasificación</a>
+        <a href="{{ url_for('estadisticas') }}">Estadísticas</a>
+        <a href="{{ url_for('prevencion') }}">Prevención</a>
+        <a href="{{ url_for('contacto') }}">Contacto</a>
+        <a href="{{ url_for('tutorial') }}">Tutorial</a>
+        {% if request.endpoint != 'inicio' %}
+        <a href="{{ url_for('inicio') }}">Salir</a>
+        {% endif %}
+        {% endif %}
+    </div>
+
+    {% block portada %}
+    {% endblock %}
+    <br>
+        {% if request.endpoint not in ['perfil', 'clasificacion', 'avatar', 'tutorial', 'prevencion', 'estadisticas', 'contacto', 'noticias'] and not session.get('admin') %}
+        <nav>
+    {% if request.endpoint != 'inicio' %}
+        <a href="{{ url_for('inicio') }}">{% include 'svg/nav-inicio.svg' %}<span>Inicio</span></a>
+    {% endif %}
+
+    {% if request.endpoint != 'ejercicios' %}
+        <a href="{{ url_for('ejercicios') }}">{% include 'svg/nav-reto.svg' %}<span>Reto diario</span></a>
+    {% endif %}
+
+    {% if request.endpoint != 'deportes' %}
+        <a href="{{ url_for('deportes') }}">{% include 'svg/nav-deportes.svg' %}<span>Deportes</span></a>
+    {% endif %}
+
+    {% if request.endpoint != 'contador_pasos' %}
+        <a href="{{ url_for('contador_pasos') }}">{% include 'svg/nav-pasos.svg' %}<span>Pasos</span></a>
+    {% endif %}
+
+    {% if request.endpoint != 'mi_rutina' %}
+        <a href="{{ url_for('mi_rutina') }}">{% include 'svg/nav-rutina.svg' %}<span>Mi rutina</span></a>
+    {% endif %}
+    </nav>
+    {% endif %}
+    {% block content %}
+    {% endblock %}
+</body>
+</html>

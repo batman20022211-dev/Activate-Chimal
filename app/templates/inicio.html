@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block portada %}
+<div class="portada">
+    <img src="{{ url_for('static', filename='i/2.png') }}" alt="Portada">
+    <h1 class="texto" id="titulo">Activate+Chimal</h1>
+</div>
+{% if estado %}
+<div class="progreso-inicio">
+        <p class="destacado">Racha: {{ racha }} {{ 'día' if racha == 1 else 'días' }}</p>
+        <div class="barra-progreso"><div class="barra-relleno animada" style="--porcentaje: {{ estado.porcentaje }}%"></div></div>
+        <p class="destacado">{{ estado.porcentaje }}% de tu serie de hoy</p>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+{% if mostrar_intro %}
+{% if mostrar_intro %}
+<div id="intro" class="intro" onclick="saltarIntro()">
+    <div class="mosaico" id="mosaico" data-src="{{ url_for('static', filename='i/2.png') }}" role="img" aria-label="Activate+Chimal"></div>
+    <p>Toca para saltar</p>
+</div>
+{% endif %}
+
+{% endif %}
+{% endblock %}

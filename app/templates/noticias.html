@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Noticias</h1>
+<div class="noticias">
+    {% for n in noticias %}
+    <article class="noticia">
+        {% if n.imagen %}
+        <img class="noticia-imagen" src="{{ n.imagen }}" alt="{{ n.titulo }}">
+        {% endif %}
+        <h2>{{ n.titulo }}</h2>
+        <p class="noticia-fecha">{{ n.fecha.strftime('%d/%m/%Y') }}</p>
+        <p class="noticia-texto">{{ n.descripcion }}</p>
+    </article>
+    {% else %}
+    <p>Todavía no hay noticias.</p>
+    {% endfor %}
+</div>
+{% endblock %}

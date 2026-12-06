@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Mi perfil</h1>
+<a class="avatar-perfil" href="{{ url_for('avatar') }}" title="Editar mi avatar"
+   data-avatar='{{ avatar|tojson }}' data-vista="busto" data-ajuste="cubrir" data-etiqueta="Tu avatar"></a>
+<p><a class="bc boton-perfil" href="{{ url_for('avatar') }}">Editar mi avatar</a></p>
+{% for mensaje in get_flashed_messages() %}
+<p>{{ mensaje }}</p>
+{% endfor %}
+<table class="tabla-clasificacion">
+    <tr><td>Nombre</td><td>{{ usuario.nombre }}</td></tr>
+    <tr><td>Correo</td><td>{{ usuario.correo }}</td></tr>
+    <tr><td>Edad</td><td>{{ usuario.edad }}</td></tr>
+    <tr><td>Ejercicio frecuente</td><td>{{ usuario.ejercicio }}</td></tr>
+    <tr><td>Altura</td><td>{{ usuario.altura ~ ' cm' if usuario.altura else 'Sin registrar' }}</td></tr>
+    <tr><td>Peso</td><td>{{ usuario.peso ~ ' kg' if usuario.peso else 'Sin registrar' }}</td></tr>
+    <tr><td>IMC</td><td>{% if imc %}{{ imc.valor }} ({{ imc.categoria }}){% else %}Registra tu peso y altura{% endif %}</td></tr>
+</table>
+
+<h2>Actualizar mi peso</h2>
+<p class="ayuda">El IMC es orientativo y no sustituye una valoración médica.</p>
+<form action="{{ url_for('actualizar_medidas') }}" method="POST">
+    <table class="tablai">
+        <tr>
+            <td><label for="peso_nuevo">Peso actual (kg):</label></td>
+            <td><input type="number" id="peso_nuevo" name="peso" min="20" max="300" step="0.1" inputmode="decimal" required></td>
+        </tr>
+        {% if usuario.altura is none %}
+        <tr>
+            <td><label for="altura_nueva">Altura (cm):</label></td>
+            <td><input type="number" id="altura_nueva" name="altura" min="100" max="250" step="1" inputmode="numeric" required></td>
+        </tr>
+        {% endif %}
+    </table>
+    <br>
+    <button class="bc" type="submit">Actualizar peso</button>
+</form>
+
+<h2>Editar mis datos</h2>
+<p class="ayuda">Para guardar cambios escribe tu contraseña actual.</p>
+<form class="form-datos" action="{{ url_for('editar_perfil') }}" method="POST">
+    <table class="tablai">
+        <tr>
+            <td><label for="nombre">Nombre:</label></td>
+            <td><input type="text" id="nombre" name="nombre" value="{{ usuario.nombre }}" maxlength="80" required></td>
+        </tr>
+        <tr>
+            <td><label for="correo">Correo electrónico:</label></td>
+            <td><input type="email" id="correo" name="correo" value="{{ usuario.correo }}" maxlength="120" required></td>
+        </tr>
+        <tr>
+            <td><label for="edad">Edad:</label></td>
+            <td><input type="number" id="edad" name="edad" min="1" max="100" value="{{ usuario.edad }}" required></td>
+        </tr>
+        <tr>
+            <td><label for="ejercicio">¿Haces ejercicio frecuentemente?</label></td>
+            <td>
+                <select id="ejercicio" name="ejercicio" required>
+                    <option value="Sí" {% if usuario.ejercicio == 'Sí' %}selected{% endif %}>Sí</option>
+                    <option value="No" {% if usuario.ejercicio == 'No' %}selected{% endif %}>No</option>
+                </select>
+            </td>
+        </tr>
+        <tr>
+            <td><label for="password_actual">Contraseña actual:</label></td>
+            <td><input type="password" id="password_actual" name="password" required></td>
+        </tr>
+    </table>
+    <br>
+    <button class="bc" type="submit">Guardar cambios</button>
+</form>
+
+<h2>Cambiar tema</h2>
+<div class="selector-tema" role="group" aria-label="Tema de la interfaz">
+    <button type="button" class="opcion-tema" data-tema="oscuro" aria-pressed="false">Oscuro</button>
+    <button type="button" class="opcion-tema" data-tema="claro" aria-pressed="false">Claro</button>
+</div>
+
+<h2>Personalizar</h2>
+<p class="ayuda">Elige los colores de la interfaz. Se guardan en tu cuenta y cada tema tiene los suyos.</p>
+<div class="personalizar" id="personalizar"></div>
+<div class="selector-tema">
+    <button type="button" class="opcion-tema" id="restablecer">Restablecer colores</button>
+</div>
+
+<h2>Eliminar cuenta</h2>
+<form action="{{ url_for('eliminar_cuenta') }}" method="POST" onsubmit="return confirm('¿Seguro que quieres eliminar tu cuenta? No se puede deshacer.')">
+    <input type="password" name="password" placeholder="Tu contraseña" required>
+    <br><br>
+    <input type="text" name="confirmacion" placeholder="Escribe ELIMINAR" required>
+    <br><br>
+    <button class="bc" type="submit">Eliminar</button>
+</form>
+<p class="cerrar-sesion"><a href="{{ url_for('salir') }}">Cerrar sesión</a></p>
+
+<script src="{{ url_for('static', filename='avatar.js') }}"></script>
+<script>
+(function () {
+    // Cada campo cambia una o más variables CSS del tema activo.
+    var CAMPOS = [
+        { nombre: "Fondo", vars: ["--fondo"] },
+        { nombre: "Tarjetas y menús", vars: ["--superficie"] },
+        { nombre: "Letras", vars: ["--texto", "--parrafo"] },
+        { nombre: "Títulos", vars: ["--titulo"] },
+        { nombre: "Avisos (letras)", vars: ["--aviso"] },
+        { nombre: "Botones", vars: ["--boton"] },
+        { nombre: "Bordes y acentos", vars: ["--acento"] },
+        { nombre: "Imágenes (verde)", vars: ["--img-base"] },
+        { nombre: "Imágenes (luz)", vars: ["--img-luz"] }
+    ];
+    var raiz = document.documentElement;
+    var contenedor = document.getElementById("personalizar");
+    var botonesTema = document.querySelectorAll(".selector-tema .opcion-tema[data-tema]");
+
+    function valorActual(variable) {
+        return getComputedStyle(raiz).getPropertyValue(variable).trim();
+    }
+
+    function pintarTema() {
+        var actual = Tema.actual();
+        botonesTema.forEach(function (b) {
+            b.setAttribute("aria-pressed", b.dataset.tema === actual ? "true" : "false");
+        });
+    }
+
+    function pintarCampos() {
+        contenedor.innerHTML = "";
+        CAMPOS.forEach(function (campo) {
+            var etiqueta = document.createElement("label");
+            etiqueta.className = "campo-color";
+            var nombre = document.createElement("span");
+            nombre.textContent = campo.nombre;
+            var color = document.createElement("input");
+            color.type = "color";
+            color.value = valorActual(campo.vars[0]);
+            color.addEventListener("input", function () {
+                campo.vars.forEach(function (v) { Tema.ajustar(v, color.value); });
+            });
+            etiqueta.appendChild(nombre);
+            etiqueta.appendChild(color);
+            contenedor.appendChild(etiqueta);
+        });
+    }
+
+    botonesTema.forEach(function (b) {
+        b.addEventListener("click", function () {
+            Tema.cambiar(b.dataset.tema);
+            pintarTema();
+            pintarCampos();
+        });
+    });
+
+    document.getElementById("restablecer").addEventListener("click", function () {
+        Tema.restablecer();
+        pintarCampos();
+    });
+
+    // Cuando llegan las preferencias de la cuenta, se actualizan los controles.
+    window.addEventListener("tema-sincronizado", function () {
+        pintarTema();
+        pintarCampos();
+    });
+
+    pintarTema();
+    pintarCampos();
+})();
+</script>
+{% endblock %}

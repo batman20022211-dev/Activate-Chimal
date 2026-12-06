@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Contacto</h1>
+<p>¿Tienes dudas o sugerencias? Escríbenos.</p>
+{% for mensaje in get_flashed_messages() %}
+<p class="mensaje-flash">{{ mensaje }}</p>
+{% endfor %}
+<form method="POST" action="{{ url_for('contacto') }}">
+    <table class="tablai">
+        <tr>
+            <td><label for="nombre">Nombre:</label></td>
+            <td><input type="text" id="nombre" name="nombre" maxlength="80" required></td>
+        </tr>
+        <tr>
+            <td><label for="email">Correo:</label></td>
+            <td><input type="email" id="email" name="email" maxlength="120" required></td>
+        </tr>
+        <tr>
+            <td><label for="mensaje">Mensaje:</label></td>
+            <td><textarea id="mensaje" name="mensaje" maxlength="2000" required></textarea></td>
+        </tr>
+    </table>
+    <br>
+    <button class="bc" type="submit">Enviar</button>
+</form>
+{% endblock %}

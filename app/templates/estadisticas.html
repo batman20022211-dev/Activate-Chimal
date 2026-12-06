@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Estadísticas</h1>
+
+<h2>Reto diario</h2>
+<p class="destacado">Racha: {{ racha }} {{ 'día' if racha == 1 else 'días' }}</p>
+<p>Hoy: {{ hoy.porcentaje }}%</p>
+<div class="barra-progreso"><div class="barra-relleno" style="width: {{ hoy.porcentaje }}%"></div></div>
+<table class="tabla-clasificacion">
+    <tr><th>Fecha</th><th>Repeticiones</th><th>Meta</th><th>Estado</th></tr>
+    {% for dia in historial %}
+    <tr>
+        <td>{{ dia.fecha.strftime('%d/%m/%Y') }}</td>
+        <td>{{ dia.hecho }}</td>
+        <td>{{ dia.total }}</td>
+        <td>{% if dia.completado %}Completada{% else %}No completada{% endif %}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="4">Todavía no tienes registros.</td></tr>
+    {% endfor %}
+</table>
+
+<h2>Pasos</h2>
+<p>Hoy: {{ pasos_hoy.total }} de {{ meta }} pasos</p>
+<div class="barra-progreso"><div class="barra-relleno" style="width: {{ pasos_hoy.porcentaje }}%"></div></div>
+<table class="tabla-clasificacion">
+    <tr><th>Fecha</th><th>Pasos</th><th>Meta</th></tr>
+    {% for dia in pasos_historial %}
+    <tr>
+        <td>{{ dia.fecha.strftime('%d/%m/%Y') }}</td>
+        <td>{{ dia.total }}</td>
+        <td>{% if dia.meta_cumplida %}Cumplida{% else %}No cumplida{% endif %}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="3">Todavía no tienes registros.</td></tr>
+    {% endfor %}
+</table>
+{% endblock %}

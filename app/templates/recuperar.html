@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recuperar cuenta</title>
+    <meta name="sesion-iniciada" content="{{ 'si' if session.get('usuario_id') else 'no' }}">
+    <script src="{{ url_for('static', filename='tema.js') }}"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>Recuperar cuenta</h1>
+    {% for mensaje in get_flashed_messages() %}
+    <p>{{ mensaje }}</p>
+    {% endfor %}
+    <form action="{{ url_for('recuperar') }}" method="POST">
+    <table class="tablai">
+        <tr>
+            <td><label for="correo">Correo electrónico:</label></td>
+            <td><input type="email" id="correo" name="correo" required></td>
+        </tr>
+    </table>
+    <br>
+    <button class="bc" type="submit">Enviar código</button>
+    </form>
+    <a href="{{ url_for('sesion') }}">Volver a iniciar sesión</a>
+</body>
+</html>

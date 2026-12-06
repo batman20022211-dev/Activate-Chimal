@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Mis pasos</h1>
+{% for mensaje in get_flashed_messages() %}
+<p>{{ mensaje }}</p>
+{% endfor %}
+
+<p>Hoy: {{ hoy.total }} de {{ meta }} pasos</p>
+<div class="barra-progreso"><div class="barra-relleno" style="width: {{ hoy.porcentaje }}%"></div></div>
+{% if hoy.meta_cumplida %}
+<p>¡Meta de pasos cumplida!</p>
+{% endif %}
+
+<form action="{{ url_for('registrar_pasos') }}" method="POST">
+    <input type="number" name="pasos" min="1" max="{{ maximo }}" inputmode="numeric" placeholder="Pasos que diste" required>
+    <button class="bc" type="submit">Sumar</button>
+</form>
+
+<h2>Historial</h2>
+<table class="tabla-clasificacion">
+    <tr><th>Fecha</th><th>Pasos</th><th>Meta</th></tr>
+    {% for dia in historial %}
+    <tr>
+        <td>{{ dia.fecha.strftime('%d/%m/%Y') }}</td>
+        <td>{{ dia.total }}</td>
+        <td>{% if dia.meta_cumplida %}Cumplida{% else %}No cumplida{% endif %}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="3">Todavía no tienes registros.</td></tr>
+    {% endfor %}
+</table>
+{% endblock %}

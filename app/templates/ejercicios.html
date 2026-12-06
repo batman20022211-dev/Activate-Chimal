@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Ejercicios de hoy</h1>
+{% for mensaje in get_flashed_messages() %}
+<p>{{ mensaje }}</p>
+{% endfor %}
+
+<p class="destacado">Racha: {{ racha }} {{ 'día' if racha == 1 else 'días' }}</p>
+<div class="barra-progreso"><div class="barra-relleno" style="width: {{ hoy.porcentaje }}%"></div></div>
+<p>{{ hoy.porcentaje }}% completado ({{ hoy.hecho }} de {{ hoy.total }} repeticiones)</p>
+{% if hoy.completado %}
+<p>¡Meta de hoy completada!</p>
+{% endif %}
+
+<div class="serie">
+{% for ej in hoy.serie %}
+    <div class="ejercicio">
+        <strong>{{ ej.nombre }}</strong>
+        <span>{{ ej.reps }} repeticiones{% if ej.por_pierna %} por pierna{% endif %}</span>
+        <span class="contador">{{ ej.hecho }}/{{ ej.total }}</span>
+        {% if ej.hecho < ej.total %}
+        <form action="{{ url_for('registrar_ejercicio') }}" method="POST">
+            <input type="hidden" name="accion" value="sumar">
+            <input type="hidden" name="ejercicio" value="{{ ej.nombre }}">
+            <input type="number" name="repeticiones" min="1" max="{{ ej.total - ej.hecho }}" placeholder="Hice..." required>
+            <button class="bc" type="submit">Sumar</button>
+        </form>
+        {% endif %}
+    </div>
+{% endfor %}
+</div>
+
+<form action="{{ url_for('registrar_ejercicio') }}" method="POST">
+    <input type="hidden" name="accion" value="completar">
+    <button class="bc" type="submit">Completado</button>
+</form>
+{% endblock %}

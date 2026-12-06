@@ -1,0 +1,13 @@
+# Entorno y dependencias locales
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Base de datos local y secretos
+instance/
+*.db
+.env
+
+# Editor
+.vscode/

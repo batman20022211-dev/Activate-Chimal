@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{# Una fila del ranking. valor y extra son los dos números de la derecha. #}
+{% macro fila(j, valor, extra) %}
+<tr class="{{ 'tu' if j.es_tu else '' }}">
+    <td class="pos pos-{{ j.posicion if j.posicion <= 3 else 'n' }}"><span>{{ j.posicion }}</span></td>
+    <td class="jugador">
+        <div class="jugador-celda">
+            <span class="avatar-mini" data-avatar='{{ j.avatar|tojson }}' data-vista="busto" data-ajuste="cubrir"
+                  data-etiqueta="Avatar de {{ j.nombre }}"></span>
+            <span class="nombre">{{ j.nombre }}{% if j.es_tu %} (tú){% endif %}</span>
+        </div>
+    </td>
+    <td class="valor">{{ valor }}</td>
+    <td class="extra">{{ extra }}</td>
+</tr>
+{% endmacro %}
+
+{% block content %}
+<h1>Clasificación</h1>
+
+<div class="clasif-tabs" role="group" aria-label="Tipo de clasificación">
+    <button type="button" data-panel="rachas" class="activa" aria-pressed="true">Racha</button>
+    <button type="button" data-panel="pasos" aria-pressed="false">Pasos</button>
+</div>
+
+<section class="clasif-panel" id="panel-rachas">
+    <h2>Racha más grande</h2>
+    <p class="ayuda">Días seguidos completando el reto diario.</p>
+    {% if rachas %}
+    <table class="ranking">
+        <thead><tr><th>#</th><th>Jugador</th><th>Racha</th><th>Mejor</th></tr></thead>
+        <tbody>
+            {% for j in rachas %}{{ fila(j, j.racha ~ (' día' if j.racha == 1 else ' días'), j.mejor) }}{% endfor %}
+            {% if tu_racha %}
+            <tr class="separador"><td colspan="4">…</td></tr>
+            {{ fila(tu_racha, tu_racha.racha ~ (' día' if tu_racha.racha == 1 else ' días'), tu_racha.mejor) }}
+            {% endif %}
+        </tbody>
+    </table>
+    {% if not en_rachas %}<p class="ayuda">Todavía no tienes racha. ¡Completa tu reto diario de hoy!</p>{% endif %}
+    {% else %}
+    <p>Aún nadie tiene racha. ¡Completa tu reto diario para ser el primero!</p>
+    {% endif %}
+</section>
+
+<section class="clasif-panel" id="panel-pasos">
+    <h2>Más pasos</h2>
+    <p class="ayuda">Pasos registrados en total. A la derecha, los de hoy.</p>
+    {% if pasos %}
+    <table class="ranking">
+        <thead><tr><th>#</th><th>Jugador</th><th>Total</th><th>Hoy</th></tr></thead>
+        <tbody>
+            {% for j in pasos %}{{ fila(j, '{:,}'.format(j.pasos), '{:,}'.format(j.hoy)) }}{% endfor %}
+            {% if tu_pasos %}
+            <tr class="separador"><td colspan="4">…</td></tr>
+            {{ fila(tu_pasos, '{:,}'.format(tu_pasos.pasos), '{:,}'.format(tu_pasos.hoy)) }}
+            {% endif %}
+        </tbody>
+    </table>
+    {% if not en_pasos %}<p class="ayuda">Todavía no registras pasos. ¡Anota los de hoy en la sección Pasos!</p>{% endif %}
+    {% else %}
+    <p>Aún nadie registra pasos. ¡Anota los tuyos para ser el primero!</p>
+    {% endif %}
+</section>
+
+<script src="{{ url_for('static', filename='avatar.js') }}"></script>
+<script>
+(function () {
+    // Dos apartados en la misma página. Sin JavaScript se ven los dos, uno debajo del otro.
+    var botones = document.querySelectorAll(".clasif-tabs button");
+    var paneles = document.querySelectorAll(".clasif-panel");
+    function mostrar(id) {
+        botones.forEach(function (b) {
+            var activo = b.dataset.panel === id;
+            b.classList.toggle("activa", activo);
+            b.setAttribute("aria-pressed", activo ? "true" : "false");
+        });
+        paneles.forEach(function (p) { p.hidden = p.id !== "panel-" + id; });
+    }
+    botones.forEach(function (b) { b.addEventListener("click", function () { mostrar(b.dataset.panel); }); });
+    mostrar("rachas");
+})();
+</script>
+{% endblock %}

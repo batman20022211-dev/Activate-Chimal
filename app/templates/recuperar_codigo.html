@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nueva contraseña</title>
+    <meta name="sesion-iniciada" content="{{ 'si' if session.get('usuario_id') else 'no' }}">
+    <script src="{{ url_for('static', filename='tema.js') }}"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>Nueva contraseña</h1>
+    {% for mensaje in get_flashed_messages() %}
+    <p>{{ mensaje }}</p>
+    {% endfor %}
+    <form action="{{ url_for('recuperar_codigo') }}" method="POST">
+    <table class="tablai">
+        <tr>
+            <td><label for="codigo">Código de 6 dígitos:</label></td>
+            <td><input type="text" id="codigo" name="codigo" maxlength="6" required></td>
+        </tr>
+        <tr>
+            <td><label for="nueva">Nueva contraseña:</label></td>
+            <td><input type="password" id="nueva" name="nueva" required></td>
+        </tr>
+    </table>
+    <br>
+    <button class="bc" type="submit">Cambiar contraseña</button>
+    </form>
+    <a href="{{ url_for('recuperar') }}">Pedir un código nuevo</a>
+</body>
+</html>

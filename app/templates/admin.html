@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Panel de administración</h1>
+{% for mensaje in get_flashed_messages() %}
+<p class="mensaje-flash">{{ mensaje }}</p>
+{% endfor %}
+
+<h2>Nueva noticia</h2>
+<form class="form-admin" action="{{ url_for('admin_crear_noticia') }}" method="POST" enctype="multipart/form-data">
+    <table class="tablai">
+        <tr>
+            <td><label for="titulo">Título:</label></td>
+            <td><input type="text" id="titulo" name="titulo" maxlength="120" required></td>
+        </tr>
+        <tr>
+            <td><label for="descripcion">Descripción:</label></td>
+            <td><textarea id="descripcion" name="descripcion" rows="5" required></textarea></td>
+        </tr>
+        <tr>
+            <td><label for="fecha">Fecha:</label></td>
+            <td><input type="date" id="fecha" name="fecha" value="{{ hoy }}" required></td>
+        </tr>
+        <tr>
+            <td><label for="imagen">Imagen (opcional):</label></td>
+            <td><input type="file" id="imagen" name="imagen" accept="image/png,image/jpeg,image/gif,image/webp"></td>
+        </tr>
+    </table>
+    <br>
+    <button class="bc" type="submit">Publicar noticia</button>
+</form>
+
+<h2>Noticias publicadas</h2>
+<div class="lista-admin">
+    {% for n in noticias %}
+    <div class="fila-admin">
+        {% if n.imagen %}<img class="miniatura" src="{{ n.imagen }}" alt="">{% endif %}
+        <span>{{ n.fecha.strftime('%d/%m/%Y') }} · {{ n.titulo }}</span>
+        <form action="{{ url_for('admin_eliminar_noticia', noticia_id=n.id) }}" method="POST" onsubmit="return confirm('¿Eliminar esta noticia?')">
+            <button class="bc" type="submit">Eliminar</button>
+        </form>
+    </div>
+    {% else %}
+    <p>Todavía no hay noticias.</p>
+    {% endfor %}
+</div>
+
+<h2>Usuarios ({{ usuarios|length }})</h2>
+<div class="lista-admin">
+    {% for u in usuarios %}
+    <div class="fila-admin">
+        <span>{{ u.nombre }}<br><small>{{ u.correo }} · {{ u.edad }} años</small></span>
+        <form action="{{ url_for('admin_eliminar_usuario', usuario_id=u.id) }}" method="POST" onsubmit="return confirm('¿Eliminar esta cuenta? No se puede deshacer.')">
+            <button class="bc" type="submit">Eliminar</button>
+        </form>
+    </div>
+    {% else %}
+    <p>No hay usuarios registrados.</p>
+    {% endfor %}
+</div>
+{% endblock %}

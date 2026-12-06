@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crear cuenta</title>
+    <meta name="sesion-iniciada" content="{{ 'si' if session.get('usuario_id') else 'no' }}">
+    <script src="{{ url_for('static', filename='tema.js') }}"></script>
+    <script src="{{ url_for('static', filename='script.js')}}" defer></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="acceso">
+        <div id="mensaje" class="modal">
+            <div class="modal-contenido">
+                <div><img id="icono" src="{{ url_for('static', filename='i/6.png') }}" alt="Gatito"></div>
+                    <h2 id="titulo">¡Ups!</h2>
+                    <p id="texto"></p>
+                    <button type="button" onclick="cerrarMensaje()">Entendido</button>
+            </div>
+        </div>
+    <div class="tarjeta-acceso">
+    <img class="logo" src="{{ url_for('static', filename='i/2.png') }}" alt="Activate+Chimal">
+    <h1>Crea tu cuenta</h1>
+    <p>Regístrate para comenzar.</p>
+    {% for mensaje in get_flashed_messages() %}
+    <p class="mensaje-flash">{{ mensaje }}</p>
+    {% endfor %}
+    <form action="{{ url_for('registrar') }}" method="POST" onsubmit="return validarContraseña()">
+    <table class="tablai">
+        <tr>
+            <td><label for="nombre">Nombre:</label></td>
+            <td><input type="text" id="nombre" name="nombre" required></td>
+        </tr>
+        <tr>
+            <td><label for="correo">Correo electrónico:</label></td>
+            <td><input type="email" id="correo" name="correo" required></td>
+        </tr>
+        <tr>
+            <td><label for="edad">Edad:</label></td>
+            <td><input type="number" id="edad" name="edad" min="1" max="100" required></td>
+        </tr>
+        <tr>
+            <td><label for="peso">Peso (kg):</label></td>
+            <td><input type="number" id="peso" name="peso" min="20" max="300" step="0.1" inputmode="decimal" required></td>
+        </tr>
+        <tr>
+            <td><label for="altura">Altura (cm):</label></td>
+            <td><input type="number" id="altura" name="altura" min="100" max="250" step="1" inputmode="numeric" required></td>
+        </tr>
+                <tr>
+            <td><label for="ejercicio">¿Haces ejercicio frecuentemente?</label></td>
+            <td>
+                <select id="ejercicio" name="ejercicio" required>
+                    <option value="">Elige una opción</option>
+                    <option value="Sí">Sí</option>
+                    <option value="No">No</option>
+                </select>
+            </td>
+        </tr>
+        <tr>
+            <td><label for="password">Contraseña:</label></td>
+            <td><input type="password" id="password" name="password" required></td>
+        </tr>
+        <tr>
+            <td><label for="confirmar">Confirmar contraseña:</label></td>
+            <td><input type="password" id="confirmar" name="confirmar" required></td>
+        </tr>
+    </table>
+    <br>
+    <button class="bc" type="submit">Crear cuenta</button>
+</form>
+        <div class="enlaces">
+        <span>¿Ya tienes una cuenta?</span>
+        <a href="{{ url_for('sesion') }}">Iniciar sesión</a>
+    </div>
+</div>
+</body>
+</html>
