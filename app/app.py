@@ -19,6 +19,8 @@ app.secret_key = os.environ.get("SECRET_KEY", "clave-solo-para-desarrollo-local"
 _uri = os.environ.get("DATABASE_URL", "sqlite:///app.db")
 if _uri.startswith("postgres://"):  # Neon entrega "postgres://", SQLAlchemy necesita "postgresql://"
     _uri = "postgresql://" + _uri[len("postgres://"):]
+if _uri.startswith("postgresql://"):  # usa el driver psycopg2 que está en requirements.txt
+    _uri = "postgresql+psycopg2://" + _uri[len("postgresql://"):]
 app.config["SQLALCHEMY_DATABASE_URI"] = _uri
 db = SQLAlchemy(app)
 META_PASOS = 6000
@@ -1017,4 +1019,3 @@ def admin_eliminar_usuario(usuario_id):
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", debug=True)
-    
