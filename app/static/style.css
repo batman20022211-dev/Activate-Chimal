@@ -2358,9 +2358,20 @@ body[data-on="true"] .cord-tooltip {
     width: 320px;
     height: 416px;
 }
-#cordHit {
+/* En celular: que el arrastre del cordón no mueva ni recargue la página */
+.lamp-svg,
+.lamp-wrapper,
+.lamp-stage {
+    touch-action: none;
+}
+#cordHit,
+#cordBead {
     touch-action: none;
     cursor: grab;
+}
+html,
+body {
+    overscroll-behavior-y: none;
 }
 @media (max-width: 600px) {
     .lamp-wrapper {
