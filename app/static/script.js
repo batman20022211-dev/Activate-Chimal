@@ -127,3 +127,26 @@ function saltarIntro() {
 
     setTimeout(saltarIntro, reducir ? 1200 : 2400);
 })();
+
+(function () {
+    const sinMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    document.querySelectorAll(".salir-anim").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+            if (sinMovimiento.matches) return;
+
+            e.preventDefault();
+            if (btn.classList.contains("clicked")) return; // evita doble clic
+
+            const destino = btn.getAttribute("href");
+            btn.classList.add("clicked");
+            setTimeout(() => btn.classList.add("anim1"), 300);
+            setTimeout(() => btn.classList.add("anim2"), 900);
+            setTimeout(() => {
+                btn.classList.add("logged-out");
+                btn.querySelector(".salir-texto").textContent = "Sesión cerrada";
+            }, 2500);
+            setTimeout(() => { window.location.href = destino; }, 3000);
+        });
+    });
+})();

@@ -1667,3 +1667,707 @@ button, input, select {
         width: 100%;
     }
 }
+.cerrar-sesion {
+    overflow: hidden;
+    padding-bottom: 110px;
+}
+
+.salir-anim {
+    --door-transform: rotateY(20deg);
+    --door-duration: 0.2s;
+    --door-delay: 0s;
+    --person-transform: none;
+    --person-duration: 0.1s;
+    --body-duration: 0.1s;
+    --arm1-transform: none;
+    --arm2-transform: none;
+    --leg1-transform: none;
+    --leg2-transform: none;
+
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    width: 200px;
+    height: 50px;
+    padding: 0 0 0 20px;
+    border: none;
+    background: none;
+    outline: none;
+    cursor: pointer;
+    text-decoration: none;
+    perspective: 100px;
+}
+.salir-anim:focus-visible {
+    outline: 2px solid var(--acento);
+    outline-offset: 4px;
+    border-radius: 5px;
+}
+.salir-anim::before {
+    z-index: 2;
+    display: block;
+    position: absolute;
+    content: "";
+    width: 100%;
+    height: 100%;
+    background: var(--marco);
+    border-radius: 5px;
+    left: 0;
+    top: 0;
+    transition: 0.5s ease;
+}
+.salir-anim:active::before {
+    transform: scale(0.96);
+}
+.salir-anim .salir-texto {
+    position: relative;
+    z-index: 10;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--boton);
+    white-space: nowrap;
+    transition: 0.2s ease;
+}
+.salir-anim:hover .salir-texto {
+    opacity: 0.8;
+}
+.salir-anim svg {
+    display: block;
+    position: absolute;
+}
+.salir-anim .marco-puerta {
+    width: 32px;
+    z-index: 3;
+    right: 12px;
+    bottom: 4px;
+    fill: gray;
+}
+.salir-anim .marco-puerta .flash {
+    opacity: 0;
+}
+.salir-anim .puerta {
+    width: 32px;
+    z-index: 5;
+    right: 12px;
+    bottom: 4px;
+    fill: gray;
+    transform-style: preserve-3d;
+    transform: var(--door-transform);
+    transform-origin: 100% 50%;
+    transition: var(--door-duration) ease var(--door-delay);
+}
+.salir-anim .puerta path {
+    fill: #000;
+    stroke: #000;
+    stroke-width: 4;
+}
+.salir-anim .persona {
+    width: 30px;
+    z-index: 4;
+    right: 25px;
+    bottom: 7px;
+    fill: #000;
+    transform: var(--person-transform);
+    transition: var(--person-duration) cubic-bezier(0.2, 0.1, 0.8, 0.9);
+}
+.salir-anim .brazo1,
+.salir-anim .brazo2,
+.salir-anim .pierna1,
+.salir-anim .pierna2 {
+    transition: var(--body-duration) ease-in-out;
+}
+.salir-anim .brazo1 {
+    transform: var(--arm1-transform);
+    transform-origin: 52% 45%;
+}
+.salir-anim .brazo2 {
+    transform: var(--arm2-transform);
+    transform-origin: 47% 43%;
+}
+.salir-anim .pierna1 {
+    transform: var(--leg1-transform);
+    transform-origin: 47% 64.5%;
+}
+.salir-anim .pierna2 {
+    transform: var(--leg2-transform);
+    transform-origin: 43% 63%;
+}
+
+/* ----- Estados de la animación (el orden importa) ----- */
+.salir-anim:hover {
+    --door-transform: rotateY(28deg);
+    --person-transform: translateX(2px);
+    --arm1-transform: rotate(-5deg);
+    --arm2-transform: rotate(5deg);
+    --leg1-transform: rotate(-10deg);
+    --leg2-transform: rotate(20deg);
+}
+.salir-anim.clicked {
+    --door-transform: rotateY(45deg);
+    --person-transform: translateX(21px);
+    --person-duration: 0.3s;
+    --body-duration: 0.3s;
+    --arm1-transform: translateX(-4px) translateY(-2px) rotate(120deg);
+    --arm2-transform: translateX(4px) rotate(-110deg);
+    --leg1-transform: translateX(-3px) rotate(80deg);
+    --leg2-transform: translateX(4px) rotate(-60deg);
+}
+.salir-anim.anim1 {
+    --door-transform: none;
+    --door-duration: 0.1s;
+    --door-delay: 0.25s;
+    --person-duration: 0.4s;
+    --arm1-transform: rotate(60deg);
+    --arm2-transform: rotate(-45deg);
+    --leg1-transform: rotate(-5deg);
+    --leg2-transform: rotate(10deg);
+}
+.salir-anim.anim2 {
+    animation: salir-sacudida 0.2s linear;
+    --person-duration: 1.6s;
+    --body-duration: 0.4s;
+    --arm1-transform: rotate(-60deg);
+    --arm2-transform: rotate(30deg);
+    --leg1-transform: rotate(-30deg);
+    --leg2-transform: rotate(20deg);
+}
+.salir-anim.anim2 .marco-puerta .flash {
+    animation: salir-destello 0.3s linear;
+}
+.salir-anim.anim2 .persona {
+    animation: salir-giro 1.2s infinite linear;
+    bottom: -1080px;
+    right: 1px;
+    z-index: 1;
+    transition: transform var(--person-duration) linear,
+                bottom var(--person-duration) cubic-bezier(0.7, 0.1, 1, 1) 0.1s;
+}
+.salir-anim.logged-out .puerta,
+.salir-anim.logged-out .marco-puerta {
+    --door-duration: 0.1s;
+    --door-delay: 0s;
+    transform: translateX(10px) scale(0);
+}
+.salir-anim.logged-out .salir-texto {
+    font-size: 16px;
+    color: #d62828;
+}
+
+@keyframes salir-sacudida {
+    0%, 100% { transform: rotate(-1deg); }
+    50%      { transform: rotate(2deg); }
+}
+@keyframes salir-destello {
+    0%   { opacity: 1; }
+    100% { opacity: 0; }
+}
+@keyframes salir-giro {
+    from { transform: rotate(0deg) scale(1.3); }
+    to   { transform: rotate(359deg) scale(1.3); }
+}
+/* ----- Modo oscuro del botón "Cerrar sesión" ----- */
+html:not([data-tema="claro"]) .salir-anim::before {
+    background: var(--superficie);
+    box-shadow: 0 0 0 2px var(--acento);
+}
+html:not([data-tema="claro"]) .salir-anim .salir-texto {
+    color: var(--texto);
+}
+html:not([data-tema="claro"]) .salir-anim .persona {
+    fill: #fff;
+}
+html:not([data-tema="claro"]) .salir-anim .puerta path {
+    fill: #fff;
+    stroke: #fff;
+}
+html:not([data-tema="claro"]) .salir-anim.logged-out .salir-texto {
+    color: #ff6b6b;
+}
+
+/* ==========================================================
+   Gato que abraza la tarjeta de inicio de sesión
+   Al enfocar la contraseña, las patitas de arriba se posan
+   en la frente y los ojos se cierran
+   ========================================================== */
+.tarjeta-acceso {
+    position: relative;
+    padding: 62px 16px 14px;
+}
+/* Tarjeta más compacta */
+.tarjeta-acceso .logo {
+    width: 64px;
+    margin-bottom: 2px;
+}
+.tarjeta-acceso h1 {
+    font-size: 1.5rem;
+    margin: 2px 0 8px;
+}
+.tarjeta-acceso .tablai tr {
+    margin-bottom: 8px;
+}
+.tarjeta-acceso .enlaces {
+    margin-top: 10px;
+    gap: 4px;
+}
+
+.gato {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+.gato-cabeza {
+    position: absolute;
+    top: -58px;
+    left: 50%;
+    width: 120px;
+    height: 90px;
+    transform: translateX(-50%);
+    z-index: 2;
+    overflow: visible;
+}
+.ojos-cerrados {
+    display: none;
+}
+.tarjeta-acceso.tapando .ojos-abiertos {
+    display: none;
+}
+.tarjeta-acceso.tapando .ojos-cerrados {
+    display: inline;
+}
+.pata {
+    position: absolute;
+    z-index: 4;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    transition: left 0.45s ease, top 0.45s ease, transform 0.45s ease;
+}
+.pata::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 58%;
+    width: 9px;
+    height: 7px;
+    border-radius: 50%;
+    background: #ff8fa3;
+    transform: translate(-50%, -50%);
+}
+/* Patitas delanteras */
+.pata-izq {
+    left: 0;
+    top: 42%;
+    transform: translate(-50%, -50%);
+}
+.pata-der {
+    left: 100%;
+    top: 42%;
+    transform: translate(-50%, -50%);
+}
+/* Patitas traseras, a la altura del botón */
+.pata-tras {
+    width: 34px;
+    height: 22px;
+}
+.pata-tras::after {
+    width: 11px;
+    height: 8px;
+    top: 60%;
+}
+/* Dedos de la patita trasera: tres almohadillas en fila */
+.pata-tras::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 24%;
+    width: 22px;
+    height: 7px;
+    transform: translate(-50%, -50%);
+    background:
+        radial-gradient(circle, #ff8fa3 0 45%, transparent 50%) 0% 50% / 7px 7px no-repeat,
+        radial-gradient(circle, #ff8fa3 0 45%, transparent 50%) 50% 50% / 7px 7px no-repeat,
+        radial-gradient(circle, #ff8fa3 0 45%, transparent 50%) 100% 50% / 7px 7px no-repeat;
+    opacity: .9;
+}
+.pata-tras-izq {
+    left: 0;
+    top: 71%;
+    transform: translate(-50%, -50%);
+}
+.pata-tras-der {
+    left: 100%;
+    top: 71%;
+    transform: translate(-50%, -50%);
+}
+/* Patitas posadas en la frente, arriba de los ojos cerrados */
+.tarjeta-acceso.tapando .pata-izq {
+    left: 50%;
+    top: -28px;
+    transform: translate(calc(-50% - 18px), -50%);
+}
+.tarjeta-acceso.tapando .pata-der {
+    left: 50%;
+    top: -28px;
+    transform: translate(calc(-50% + 18px), -50%);
+}
+
+/* ==========================================================
+   Lámpara de cordón (nueva). Variables de color, luz y lámpara.
+   ========================================================== */
+:root,
+[data-color="amber"] {
+  --lamp-accent: #ffab3d;
+  --lamp-glow: #ffe194;
+  --lamp-secondary: #d48b28;
+  --beam-color: rgba(255, 185, 75, 0.22);
+  --beam-start: rgba(255, 220, 130, 0.45);
+  --beam-mid: rgba(255, 195, 90, 0.22);
+  --beam-far: rgba(255, 175, 60, 0.08);
+  --lamp-focus-glow: rgba(255, 171, 61, 0.18);
+
+  --bg-dark: #0c0e12;
+  --bg-illuminated: #161920;
+  --card-bg: rgba(18, 22, 28, 0.72);
+  --card-border: rgba(255, 255, 255, 0.09);
+  --input-bg: rgba(255, 255, 255, 0.04);
+  --input-border: rgba(255, 255, 255, 0.1);
+  --text-primary: #f0f3f8;
+  --text-muted: #8b95a5;
+  --text-dim: #545c6b;
+}
+
+[data-color="cyan"] {
+  --lamp-accent: #00f0ff;
+  --lamp-glow: #a6f9ff;
+  --lamp-secondary: #009eb0;
+  --beam-color: rgba(0, 240, 255, 0.2);
+  --beam-start: rgba(160, 245, 255, 0.45);
+  --beam-mid: rgba(0, 220, 255, 0.22);
+  --beam-far: rgba(0, 180, 220, 0.08);
+  --lamp-focus-glow: rgba(0, 240, 255, 0.18);
+}
+
+[data-color="rose"] {
+  --lamp-accent: #ff3385;
+  --lamp-glow: #ffa3c7;
+  --lamp-secondary: #ba1656;
+  --beam-color: rgba(255, 51, 133, 0.2);
+  --beam-start: rgba(255, 160, 205, 0.45);
+  --beam-mid: rgba(255, 70, 150, 0.22);
+  --beam-far: rgba(255, 30, 110, 0.08);
+  --lamp-focus-glow: rgba(255, 51, 133, 0.18);
+}
+
+[data-color="mint"] {
+  --lamp-accent: #00e676;
+  --lamp-glow: #b9f6ca;
+  --lamp-secondary: #00964b;
+  --beam-color: rgba(0, 230, 118, 0.2);
+  --beam-start: rgba(180, 255, 215, 0.45);
+  --beam-mid: rgba(0, 225, 115, 0.22);
+  --beam-far: rgba(0, 170, 85, 0.08);
+  --lamp-focus-glow: rgba(0, 230, 118, 0.18);
+}
+
+[data-color="moonlight"] {
+  --lamp-accent: #d8e5ff;
+  --lamp-glow: #ffffff;
+  --lamp-secondary: #7b9cd4;
+  --beam-color: rgba(200, 220, 255, 0.22);
+  --beam-start: rgba(255, 255, 255, 0.45);
+  --beam-mid: rgba(210, 230, 255, 0.22);
+  --beam-far: rgba(170, 200, 245, 0.08);
+  --lamp-focus-glow: rgba(216, 229, 255, 0.2);
+}
+
+
+/* Ambient Radial Glow on Room Wall */
+.ambient-glow {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at 38% 38%, var(--beam-color), transparent 65%);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+  transition: opacity 0.8s ease, background 0.5s ease;
+}
+
+body[data-on="true"] .ambient-glow {
+  opacity: 0.85;
+}
+
+
+/* Lamp Stage */
+.lamp-stage {
+  flex: 1 1 420px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+
+.lamp-wrapper {
+  position: relative;
+  width: 400px;
+  height: 520px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.lamp-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 15px 35px rgba(0, 0, 0, 0.6));
+  transition: filter 500ms ease, transform 500ms cubic-bezier(.2, .7, .2, 1);
+  transform-origin: 54% 44%;
+}
+
+.lamp-wrapper:hover .lamp-svg {
+  filter: drop-shadow(0 18px 38px rgba(0, 0, 0, 0.55));
+}
+
+.lamp-shade-body {
+  transition: filter 500ms ease;
+}
+
+body[data-on="true"] .lamp-shade-body {
+  filter: drop-shadow(0 0 12px var(--lamp-accent));
+}
+
+.shade-enamel-highlight,
+.reflector-detail {
+  pointer-events: none;
+}
+
+.reflector-detail {
+  opacity: .7;
+  transition: opacity 400ms ease;
+}
+
+body[data-on="true"] .reflector-detail {
+  opacity: .95;
+}
+
+/* Volumetric Light Beam (Inside SVG) */
+.svg-light-beam {
+  opacity: 0;
+  visibility: hidden;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  transition: opacity 0.4s ease, visibility 0.4s ease;
+}
+
+body[data-on="true"] .svg-light-beam {
+  opacity: 1;
+  visibility: visible;
+}
+
+body[data-on="true"] .svg-light-beam {
+  animation: beam-bloom 1.4s ease-out both;
+}
+
+@keyframes beam-bloom {
+  from {
+    opacity: .15;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* Shade Reflector States */
+.shade-reflector-off {
+  opacity: 1;
+}
+
+.shade-reflector-on {
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+body[data-on="true"] .shade-reflector-on {
+  opacity: 1;
+}
+
+/* Bulb Glow */
+.bulb-glow-core {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+body[data-on="true"] .bulb-glow-core {
+  opacity: 0.95;
+  animation: bulb-flicker-in 650ms ease-out both;
+}
+
+@keyframes bulb-flicker-in {
+  0% {
+    opacity: 0;
+  }
+
+  22% {
+    opacity: .55;
+  }
+
+  34% {
+    opacity: .28;
+  }
+
+  48% {
+    opacity: .9;
+  }
+
+  62% {
+    opacity: .72;
+  }
+
+  100% {
+    opacity: .95;
+  }
+}
+
+.bulb-filament {
+  stroke: #555;
+  transition: stroke 0.3s ease, filter 0.3s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .lamp-svg,
+  .lamp-shade-body,
+  .reflector-detail,
+  .svg-light-beam,
+  .bulb-glow-core,
+  .bead-aura,
+  .cord-tooltip {
+    animation: none !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+body[data-on="true"] .bulb-filament {
+  stroke: #fff;
+  filter: drop-shadow(0 0 6px var(--lamp-accent));
+}
+
+/* Elastic String & Bead Handle */
+.elastic-cord-path {
+  transition: stroke 0.3s ease;
+}
+
+body[data-on="true"] .elastic-cord-path {
+  stroke: var(--lamp-glow);
+  filter: drop-shadow(0 0 4px var(--lamp-accent));
+}
+
+.cord-bead-group {
+  cursor: grab;
+  touch-action: none;
+}
+
+.cord-bead-group:active {
+  cursor: grabbing;
+}
+
+.bead-aura {
+  transition: opacity 0.3s ease;
+}
+
+body[data-on="true"] .bead-aura {
+  opacity: 0.35;
+  animation: pulseAura 2.2s infinite ease-in-out;
+}
+
+@keyframes pulseAura {
+
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.25;
+  }
+
+  50% {
+    transform: scale(1.3);
+    opacity: 0.5;
+  }
+}
+
+/* Pull Tooltip */
+.cord-tooltip {
+  position: absolute;
+  top: 360px;
+  left: 175px;
+  background: rgba(16, 19, 25, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #fff;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(8px);
+  animation: floatTooltip 2.2s infinite ease-in-out;
+  transition: opacity 0.4s ease, transform 0.4s ease;
+  white-space: nowrap;
+}
+
+body[data-on="true"] .cord-tooltip {
+  opacity: 0;
+  transform: translateY(-8px);
+  pointer-events: none;
+}
+
+.tooltip-arrow {
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  transform: translateX(-50%) rotate(45deg);
+  width: 10px;
+  height: 10px;
+  background: rgba(16, 19, 25, 0.88);
+  border-left: 1px solid rgba(255, 255, 255, 0.14);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+@keyframes floatTooltip {
+
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+/* Form Stage */
+
+/* Ajustes para integrarla con la tarjeta de acceso */
+.escena > .lamp-stage {
+    flex: none;
+    margin-top: 10px;
+}
+.lamp-wrapper {
+    width: 320px;
+    height: 416px;
+}
+#cordHit {
+    touch-action: none;
+    cursor: grab;
+}
+@media (max-width: 600px) {
+    .lamp-wrapper {
+        width: 260px;
+        height: 338px;
+    }
+    .cord-tooltip {
+        font-size: 0.7rem;
+    }
+}

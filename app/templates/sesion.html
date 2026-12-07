@@ -9,20 +9,218 @@
     <script src="{{ url_for('static', filename='tema.js') }}"></script>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-<body class="acceso">
+<body class="acceso" data-color="amber" data-on="{{ 'true' if mensajes else 'false' }}">
 {% set mensajes = get_flashed_messages() %}
 <div class="escena {% if mensajes %}encendida{% endif %}" id="escena">
-    <div class="lampara">
-        <div class="pantalla"></div>
-        <div class="foco"></div>
-                <div class="cordon" id="cordon">
-            <div class="hilo" id="hilo"></div>
-            <div class="perilla" id="perilla"></div>
-        </div>
+    <div class="lamp-stage">
+      <div class="lamp-wrapper">
+        <svg class="lamp-svg" viewBox="0 0 400 500" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="metalArm" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#3e434a" />
+              <stop offset="50%" stop-color="#7a828e" />
+              <stop offset="100%" stop-color="#24272c" />
+            </linearGradient>
+
+            <linearGradient id="brassJoint" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ffe299" />
+              <stop offset="45%" stop-color="#c99738" />
+              <stop offset="85%" stop-color="#805915" />
+              <stop offset="100%" stop-color="#f5d38a" />
+            </linearGradient>
+
+            <linearGradient id="shadeExterior" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#343840" />
+              <stop offset="40%" stop-color="#21252a" />
+              <stop offset="100%" stop-color="#121417" />
+            </linearGradient>
+
+            <linearGradient id="shadeHighlight" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0" />
+              <stop offset="42%" stop-color="#ffffff" stop-opacity="0.16" />
+              <stop offset="72%" stop-color="#ffffff" stop-opacity="0.025" />
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+            </linearGradient>
+
+            <linearGradient id="shadeRim" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#ffd584" />
+              <stop offset="50%" stop-color="#e2ab46" />
+              <stop offset="100%" stop-color="#996a1a" />
+            </linearGradient>
+
+            <radialGradient id="reflectorOff" cx="50%" cy="40%" r="70%">
+              <stop offset="0%" stop-color="#2c3036" />
+              <stop offset="55%" stop-color="#1a1d22" />
+              <stop offset="100%" stop-color="#0e1012" />
+            </radialGradient>
+
+            <radialGradient id="reflectorOn" cx="50%" cy="40%" r="70%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95" />
+              <stop offset="35%" stop-color="var(--lamp-glow, #ffe194)" stop-opacity="0.85" />
+              <stop offset="70%" stop-color="var(--lamp-accent, #ffab3d)" stop-opacity="0.6" />
+              <stop offset="100%" stop-color="#2a2015" stop-opacity="0.85" />
+            </radialGradient>
+
+            <linearGradient id="volumetricBeam" x1="0%" y1="0%" x2="90%" y2="70%">
+              <stop offset="0%" stop-color="var(--beam-start, rgba(255, 220, 130, 0.45))" />
+              <stop offset="25%" stop-color="var(--beam-mid, rgba(255, 195, 90, 0.22))" />
+              <stop offset="65%" stop-color="var(--beam-far, rgba(255, 175, 60, 0.08))" />
+              <stop offset="100%" stop-color="rgba(0, 0, 0, 0)" />
+            </linearGradient>
+
+            <filter id="bulbGlowFilter" x="-60%" y="-60%" width="220%" height="220%">
+              <feGaussianBlur in="SourceGraphic" stdDeviation="5" result="blur1" />
+              <feGaussianBlur in="SourceGraphic" stdDeviation="14" result="blur2" />
+              <feMerge>
+                <feMergeNode in="blur2" />
+                <feMergeNode in="blur1" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+
+            <filter id="beamSoftFilter" x="-10%" y="-10%" width="120%" height="120%">
+              <feGaussianBlur stdDeviation="8" />
+            </filter>
+          </defs>
+
+          <ellipse class="desk-shadow" cx="190" cy="460" rx="90" ry="16" fill="rgba(0, 0, 0, 0.55)" />
+
+          <g class="light-beam-group">
+            <polygon class="svg-light-beam" points="182,185 308,225 820,480 340,510" fill="url(#volumetricBeam)"
+              filter="url(#beamSoftFilter)" />
+          </g>
+
+          <g class="lamp-base-group">
+            <ellipse cx="190" cy="445" rx="72" ry="14" fill="#15171a" />
+            <ellipse cx="190" cy="443" rx="70" ry="12" fill="url(#metalArm)" />
+            <ellipse cx="190" cy="441" rx="66" ry="10" fill="#1c1f24" />
+            <ellipse cx="190" cy="439" rx="60" ry="7" fill="none" stroke="#8e949f" stroke-opacity=".22"
+              stroke-width=".8" />
+            <circle cx="190" cy="439" r="15" fill="url(#brassJoint)" />
+            <circle cx="190" cy="439" r="7" fill="#15171a" />
+            <circle cx="190" cy="439" r="3.2" fill="#747b86" />
+          </g>
+
+          <g class="lamp-arm-lower">
+            <line x1="186" y1="439" x2="156" y2="295" stroke="url(#metalArm)" stroke-width="4.5"
+              stroke-linecap="round" />
+            <line x1="194" y1="439" x2="164" y2="295" stroke="url(#metalArm)" stroke-width="4.5"
+              stroke-linecap="round" />
+            <path d="M 188 420 Q 175 360 163 305" stroke="#606670" stroke-width="2" stroke-dasharray="3,3" fill="none"
+              opacity="0.6" />
+          </g>
+
+          <g class="lamp-elbow-joint">
+            <circle cx="160" cy="295" r="13" fill="url(#brassJoint)" />
+            <circle cx="160" cy="295" r="6" fill="#1c1f24" />
+            <circle cx="160" cy="295" r="3.3" fill="#858b94" />
+            <line x1="155" y1="295" x2="165" y2="295" stroke="url(#brassJoint)" stroke-width="2" />
+          </g>
+
+          <g class="lamp-arm-upper">
+            <line x1="160" y1="295" x2="215" y2="175" stroke="url(#metalArm)" stroke-width="5" stroke-linecap="round" />
+            <path d="M 190 439 Q 168 360 160 295 Q 190 230 215 175" stroke="#101114" stroke-width="3" fill="none"
+              stroke-linecap="round" />
+          </g>
+
+          <g class="lamp-neck">
+            <circle cx="215" cy="175" r="11" fill="url(#brassJoint)" />
+            <rect x="209" y="162" width="16" height="15" rx="3" fill="url(#metalArm)"
+              transform="rotate(25, 217, 169)" />
+          </g>
+
+          <g class="lamp-shade-assembly" id="shadeAssembly">
+            <path class="lamp-shade-body"
+              d="M 182.3 184.6 C 188 135, 220 112, 248 115 C 275 118, 298 155, 307.7 225.4 A 66 22 18 0 1 182.3 184.6 Z"
+              fill="url(#shadeExterior)" stroke="#16181b" stroke-width="1.8" />
+
+            <path class="shade-enamel-highlight"
+              d="M 187 181 C 193 139, 221 119, 247 120 C 267 122, 286 144, 297 178 C 271 163, 224 153, 187 181 Z"
+              fill="url(#shadeHighlight)" />
+            <path d="M 204 148 C 216 125, 235 119, 251 122" fill="none" stroke="#aeb5c2" stroke-opacity=".17"
+              stroke-width="1.2" stroke-linecap="round" />
+
+            <ellipse class="shade-reflector-off" cx="245" cy="205" rx="66" ry="22" transform="rotate(18, 245, 205)"
+              fill="url(#reflectorOff)" />
+
+            <ellipse class="shade-reflector-on" cx="245" cy="205" rx="66" ry="22" transform="rotate(18, 245, 205)"
+              fill="url(#reflectorOn)" />
+
+            <ellipse class="reflector-detail" cx="245" cy="205" rx="49" ry="14" transform="rotate(18, 245, 205)"
+              fill="none" stroke="#fff3ce" stroke-opacity=".16" stroke-width=".8" />
+
+            <ellipse cx="245" cy="205" rx="66" ry="22" transform="rotate(18, 245, 205)" fill="none"
+              stroke="rgba(255, 213, 132, 0.25)" stroke-width="1" />
+
+            <path class="shade-rim-trim" d="M 182.3 184.6 A 66 22 18 0 0 307.7 225.4" stroke="url(#shadeRim)"
+              stroke-width="4" fill="none" stroke-linecap="round" />
+
+            <g class="bulb-unit" id="bulbUnit">
+              <ellipse class="bulb-glass" cx="245" cy="195" rx="14" ry="17" transform="rotate(18, 245, 195)"
+                fill="rgba(255, 255, 255, 0.08)" stroke="rgba(255, 255, 255, 0.25)" stroke-width="1" />
+              <path d="M 239 190 Q 242 181 247 183" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.2"
+                stroke-linecap="round" />
+              <path class="bulb-filament" d="M 241 189 Q 245 183 249 189" stroke="#555" stroke-width="1.8"
+                fill="none" />
+              <circle class="bulb-glow-core" cx="245" cy="188" r="11" fill="var(--lamp-glow, #ffe194)"
+                filter="url(#bulbGlowFilter)" opacity="0" />
+            </g>
+
+            <g class="cord-socket-grommet">
+              <rect x="242" y="206" width="6" height="6" rx="1.5" fill="url(#brassJoint)" stroke="#68420e"
+                stroke-width="0.8" />
+              <circle cx="245" cy="212" r="3" fill="#ffe299" stroke="#7a5513" stroke-width="0.8" />
+              <circle cx="245" cy="212" r="1.3" fill="#181105" />
+            </g>
+          </g>
+
+          <!-- Pull String System -->
+          <g class="pull-cord-system">
+            <path class="elastic-cord-path" id="elasticCord" d="M 245 212 L 245 300" stroke="#e8bb54" stroke-width="2.6"
+              stroke-linecap="round" />
+
+            <g class="cord-bead-group" id="cordBead" cursor="grab">
+              <circle class="bead-aura" cx="0" cy="0" r="16" fill="var(--lamp-accent)" opacity="0" />
+              <path class="bead-shape" d="M -4 -8 L 4 -8 L 7 6 C 7 10, -7 10, -7 6 Z" fill="url(#brassJoint)"
+                stroke="#7a5513" stroke-width="0.8" />
+              <ellipse cx="2" cy="0" rx="2" ry="4" fill="#fff" opacity="0.5" />
+              <circle class="cord-hit-area" id="cordHit" cx="0" cy="0" r="32" fill="transparent" />
+            </g>
+          </g>
+
+        </svg>
+        <div class="cord-tooltip" id="cordTooltip"><span>Jala el cordón para encender la luz</span><div class="tooltip-arrow"></div></div>
+      </div>
     </div>
-    <p class="pista-lampara">Jala el cordón para encender la luz</p>
 
     <div class="tarjeta-acceso">
+            <div class="gato" aria-hidden="true">
+            <svg class="gato-cabeza" viewBox="0 0 120 90">
+                <polygon points="18,34 22,6 46,24" fill="#fff"/>
+                <polygon points="102,34 98,6 74,24" fill="#fff"/>
+                <polygon points="25,28 27,14 39,24" fill="#ffb3c1"/>
+                <polygon points="95,28 93,14 81,24" fill="#ffb3c1"/>
+                <ellipse cx="60" cy="52" rx="44" ry="34" fill="#fff"/>
+                <ellipse cx="30" cy="60" rx="6" ry="3.5" fill="#ff8fa3" opacity=".7"/>
+                <ellipse cx="90" cy="60" rx="6" ry="3.5" fill="#ff8fa3" opacity=".7"/>
+                <g class="ojos-abiertos">
+                    <circle cx="42" cy="48" r="7" fill="#1b1b1b"/>
+                    <circle cx="78" cy="48" r="7" fill="#1b1b1b"/>
+                    <circle cx="44" cy="46" r="2.2" fill="#fff"/>
+                    <circle cx="80" cy="46" r="2.2" fill="#fff"/>
+                </g>
+                <g class="ojos-cerrados" fill="none" stroke="#1b1b1b" stroke-width="2.2" stroke-linecap="round">
+                    <path d="M35 48 Q42 54 49 48"/>
+                    <path d="M71 48 Q78 54 85 48"/>
+                </g>
+                <ellipse cx="60" cy="58" rx="3.2" ry="2.2" fill="#ff5c7a"/>
+                <path d="M54 63 Q60 68 66 63" fill="none" stroke="#1b1b1b" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <span class="pata pata-izq"></span>
+            <span class="pata pata-der"></span>
+            <span class="pata pata-tras pata-tras-izq"></span>
+            <span class="pata pata-tras pata-tras-der"></span>
+        </div>
         <img class="logo" src="{{ url_for('static', filename='i/2.png') }}" alt="Activate+Chimal">
         <h1>Iniciar sesión</h1>
         {% for mensaje in mensajes %}
@@ -48,57 +246,89 @@
             <a href="{{ url_for('cuenta') }}">Crear cuenta</a>
         </div>
     </div>
+    
 </div>
+
 <script>
-const escena = document.getElementById("escena");
-const cordon = document.getElementById("cordon");
-const hilo = document.getElementById("hilo");
-const perilla = document.getElementById("perilla");
-const LARGO = 60;
-const UMBRAL = 40;
-let arrastrando = false;
-let inicioY = 0;
-let jalon = 0;
+(function () {
+  const escena = document.getElementById("escena");
+  const body = document.body;
+  const lampSvg = document.querySelector(".lamp-svg");
+  const bead = document.getElementById("cordBead");
+  const cordPath = document.getElementById("elasticCord");
+  const hit = document.getElementById("cordHit");
+  const tarjeta = document.querySelector(".tarjeta-acceso");
+  const campoPassword = document.getElementById("password");
 
-function actualizarCordon(d) {
-    hilo.style.height = (LARGO + d) + "px";
-    perilla.style.top = (LARGO + d) + "px";
-}
+  const ANCLA_X = 245, ANCLA_Y = 212, REPOSO_X = 245, REPOSO_Y = 300;
+  const TIRON_MAX = 120, UMBRAL = 32;
 
-function encenderLuz() {
-    escena.classList.add("encendida");
-}
+  let encendida = false;
+  let arrastrando = false, inicioY = 0, tiron = 0, animando = false;
 
-cordon.addEventListener("pointerdown", (e) => {
-    if (escena.classList.contains("encendida")) return;
+  function ponerEstado(on) {
+    encendida = on;
+    escena.classList.toggle("encendida", on);
+    body.setAttribute("data-on", on ? "true" : "false");
+  }
+  ponerEstado(escena.classList.contains("encendida"));
+
+  function pintarCuerda(y) {
+    bead.setAttribute("transform", "translate(" + REPOSO_X + " " + y + ")");
+    const medioY = (ANCLA_Y + y) / 2;
+    const grosor = Math.max(1.6, 2.6 / Math.sqrt(Math.max(1, (y - ANCLA_Y) / (REPOSO_Y - ANCLA_Y))));
+    cordPath.setAttribute("d", "M " + ANCLA_X + " " + ANCLA_Y + " Q " + REPOSO_X + " " + medioY + " " + REPOSO_X + " " + y);
+    cordPath.setAttribute("stroke-width", grosor.toFixed(2));
+  }
+  pintarCuerda(REPOSO_Y);
+
+  // Unidades del SVG por píxel de pantalla (el viewBox se escala)
+  function unidadesPorPixel() {
+    return 1 / lampSvg.getScreenCTM().d;
+  }
+
+  function regresar(desde) {
+    animando = true;
+    const t0 = performance.now();
+    function paso(now) {
+      const p = Math.min(1, (now - t0) / 500);
+      const suave = 1 - Math.pow(1 - p, 3);
+      pintarCuerda(desde + (REPOSO_Y - desde) * suave);
+      if (p < 1) requestAnimationFrame(paso);
+      else animando = false;
+    }
+    requestAnimationFrame(paso);
+  }
+
+  hit.addEventListener("pointerdown", (e) => {
+    if (animando) return;
     arrastrando = true;
     inicioY = e.clientY;
-    cordon.setPointerCapture(e.pointerId);
-    cordon.classList.add("jalando");
-});
+    tiron = 0;
+    hit.setPointerCapture(e.pointerId);
+  });
 
-cordon.addEventListener("pointermove", (e) => {
+  hit.addEventListener("pointermove", (e) => {
     if (!arrastrando) return;
-    jalon = Math.max(0, Math.min(UMBRAL, e.clientY - inicioY));
-    actualizarCordon(jalon);
-});
+    const dy = (e.clientY - inicioY) * unidadesPorPixel();
+    tiron = Math.max(0, Math.min(TIRON_MAX, dy));
+    pintarCuerda(REPOSO_Y + tiron);
+  });
 
-function terminar() {
+  function soltar() {
     if (!arrastrando) return;
     arrastrando = false;
-    cordon.classList.remove("jalando");
-        if (jalon >= UMBRAL) {
-        actualizarCordon(UMBRAL);
-        encenderLuz();
-        setTimeout(() => actualizarCordon(0), 200);
-    } else {
-        actualizarCordon(0);
-    }
-    jalon = 0;
-}
+    if (tiron >= UMBRAL) ponerEstado(!encendida);
+    regresar(REPOSO_Y + tiron);
+    tiron = 0;
+  }
+  hit.addEventListener("pointerup", soltar);
+  hit.addEventListener("pointercancel", soltar);
 
-cordon.addEventListener("pointerup", terminar);
-cordon.addEventListener("pointercancel", terminar);
+  // La tarjeta de login se mantiene: al enfocar la contraseña el gato tapa sus ojos
+  campoPassword.addEventListener("focus", () => tarjeta.classList.add("tapando"));
+  campoPassword.addEventListener("blur", () => tarjeta.classList.remove("tapando"));
+})();
 </script>
 </body>
 </html>
