@@ -1,8 +1,8 @@
 from flask import Flask, render_template, request, abort, redirect, url_for, session, flash, jsonify
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import text, inspect
-import smtplib
-from email.message import EmailMessage
+import urllib.request
+import urllib.error
 from werkzeug.security import generate_password_hash, check_password_hash
 from datetime import datetime, timedelta
 from functools import wraps
@@ -167,6 +167,7 @@ def racha_del_usuario(usuario):
         dia -= timedelta(days=1)
     return racha
 def leer_peso(texto):
+    """Peso en kg (con un decimal) o None si no es válido."""
     try:
         valor = float(str(texto).replace(",", "."))
     except ValueError:
@@ -174,6 +175,7 @@ def leer_peso(texto):
     return round(valor, 1) if PESO_MIN <= valor <= PESO_MAX else None
 
 def leer_altura(texto):
+    """Altura en cm (entera) o None si no es válida."""
     texto = str(texto).strip()
     if not texto.isdigit():
         return None
@@ -181,6 +183,7 @@ def leer_altura(texto):
     return valor if ALTURA_MIN <= valor <= ALTURA_MAX else None
 
 def datos_imc(usuario):
+    """IMC aproximado y su categoría, o None si falta peso o altura."""
     if usuario.peso is None or usuario.altura is None:
         return None
     imc = round(usuario.peso / (usuario.altura / 100) ** 2, 1)
@@ -208,7 +211,7 @@ def admin_requerido(vista):
     return envuelta
 
 def sesion_requerida(vista):
-
+    """Permite el acceso a usuarios con cuenta y al administrador."""
     @wraps(vista)
     def envuelta(*args, **kwargs):
         if usuario_actual() is None and not session.get("admin"):
@@ -230,6 +233,7 @@ PESO_MIN, PESO_MAX = 20, 300
 ALTURA_MIN, ALTURA_MAX = 100, 250
 
 def migrar_columnas():
+    """Agrega columnas nuevas a tablas que ya existen (create_all no lo hace)."""
     existentes = {columna["name"] for columna in inspect(db.engine).get_columns("usuario")}
     if "peso" not in existentes:
         db.session.execute(text("ALTER TABLE usuario ADD COLUMN peso FLOAT"))
@@ -322,27 +326,37 @@ def deportes():
 @app.route("/prevencion")
 def prevencion():
     return render_template("prevencion.html")
+BREVO_URL = "https://api.brevo.com/v3/smtp/email"
+REMITENTE_CORREO = "activatechimal@gmail.com"  # debe estar verificado en Brevo
+REMITENTE_NOMBRE = "Activate+Chimal"
+
 def enviar_correo(asunto, cuerpo, reply_to=None, destino=None):
-    host = os.environ.get("SMTP_HOST")
-    usuario_smtp = os.environ.get("SMTP_USER", "")
-    destino = destino or os.environ.get("CORREO_CONTACTO") or usuario_smtp
-    if not host or not destino:
+    """Envía un correo con la API HTTP de Brevo (Render bloquea SMTP).
+    Variables de entorno: BREVO_API_KEY y CORREO_CONTACTO (destino por defecto).
+    Devuelve True si se envió, False si no está configurado o falló."""
+    api_key = os.environ.get("BREVO_API_KEY")
+    destino = destino or os.environ.get("CORREO_CONTACTO")
+    if not api_key or not destino:
         print(f"[CORREO SIN CONFIGURAR] Para: {destino}\nAsunto: {asunto}\n{cuerpo}")
         return False
-    msg = EmailMessage()
-    msg["Subject"] = asunto
-    msg["From"] = usuario_smtp or destino
-    msg["To"] = destino
+    datos = {
+        "sender": {"name": REMITENTE_NOMBRE, "email": REMITENTE_CORREO},
+        "to": [{"email": destino}],
+        "subject": asunto,
+        "textContent": cuerpo,
+    }
     if reply_to:
-        msg["Reply-To"] = reply_to
-    msg.set_content(cuerpo)
+        datos["replyTo"] = {"email": reply_to}
+    peticion = urllib.request.Request(
+        BREVO_URL,
+        data=json.dumps(datos).encode("utf-8"),
+        method="POST",
+        headers={"api-key": api_key, "content-type": "application/json", "accept": "application/json"},
+    )
     try:
-        with smtplib.SMTP(host, int(os.environ.get("SMTP_PORT", "587")), timeout=15) as servidor:
-            servidor.starttls()
-            servidor.login(usuario_smtp, os.environ.get("SMTP_PASSWORD", ""))
-            servidor.send_message(msg)
-        return True
-    except (smtplib.SMTPException, OSError) as error:
+        with urllib.request.urlopen(peticion, timeout=15) as respuesta:
+            return 200 <= respuesta.status < 300
+    except (urllib.error.URLError, OSError) as error:  # HTTPError también entra aquí
         print(f"[CORREO] Error al enviar: {error}")
         return False
 
@@ -488,6 +502,8 @@ AVATAR_PREDETERMINADO = {
 }
 
 def limpiar_avatar(entrada):
+    """Devuelve un avatar completo y válido: lo desconocido se cambia por el valor predeterminado.
+    Devuelve None si la entrada no es un objeto JSON."""
     if not isinstance(entrada, dict):
         return None
     limpio = {"colores": {}}
@@ -503,6 +519,7 @@ def limpiar_avatar(entrada):
     return limpio
 
 def avatar_desde_texto(texto):
+    """Lee el JSON guardado en la base de datos; si falta o está dañado, usa el predeterminado."""
     try:
         limpio = limpiar_avatar(json.loads(texto)) if texto else None
     except (TypeError, ValueError):
@@ -539,7 +556,8 @@ def guardar_avatar():
 CLASIFICACION_TOP = 10
 
 def dias_completos_por_usuario(usuarios):
-
+    """{id de usuario: fechas en las que completó toda su serie}, con una sola consulta a Progreso.
+    Equivale a progreso_del_dia(...)["completado"], pero sin una consulta por día."""
     hechas = {}
     for f in Progreso.query.all():
         dia = hechas.setdefault(f.usuario_id, {}).setdefault(f.fecha, {})
@@ -554,7 +572,7 @@ def dias_completos_por_usuario(usuarios):
     return completos
 
 def racha_actual_de(dias, hoy):
-
+    """Misma regla que racha_del_usuario: si hoy aún no se completa, la racha cuenta desde ayer."""
     dia = hoy if hoy in dias else hoy - timedelta(days=1)
     racha = 0
     while dia in dias:
@@ -572,7 +590,7 @@ def mejor_racha_de(dias):
     return mejor
 
 def asignar_posiciones(filas, clave):
-
+    """Posición 1, 2, 3...; quienes empatan comparten posición."""
     posicion = 0
     anterior = object()
     for i, fila in enumerate(filas, start=1):
@@ -797,6 +815,7 @@ def registrar_pasos():
     return redirect(url_for("contador_pasos"))
 # ---------- Mi rutina ----------
 def respuestas_rutina_guardadas(usuario):
+    """Respuestas guardadas del cuestionario (ya validadas) o None si no hay o están dañadas."""
     fila = RutinaUsuario.query.filter_by(usuario_id=usuario.id).first()
     if fila is None:
         return None
@@ -867,7 +886,7 @@ VARIABLES_PERSONALIZABLES = (
 COLOR_HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
 
 def limpiar_preferencias(entrada):
-
+    """Deja sólo temas válidos, variables conocidas y colores hexadecimales de 6 dígitos."""
     if not isinstance(entrada, dict):
         return None
     tema = entrada.get("tema")
@@ -923,6 +942,7 @@ def borrar_cuenta(usuario):
     db.session.commit()
 
 def imagen_a_base64(archivo):
+    """Devuelve (data_url, error). La imagen queda guardada como texto base64."""
     tipo = archivo.mimetype
     if tipo not in FIRMAS_IMAGEN:
         return None, "La imagen debe ser PNG, JPG, GIF o WEBP."
@@ -1006,3 +1026,4 @@ def admin_eliminar_usuario(usuario_id):
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", debug=True)
+    
