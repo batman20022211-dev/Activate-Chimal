@@ -59,6 +59,10 @@ class RegistroPasos(db.Model):
     usuario_id = db.Column(db.Integer, db.ForeignKey("usuario.id"), nullable=False)
     fecha = db.Column(db.Date, nullable=False, default=date.today)
     pasos = db.Column(db.Integer, nullable=False)
+class TokenApp(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    usuario_id = db.Column(db.Integer, db.ForeignKey("usuario.id"), nullable=False)
+    token = db.Column(db.String(64), unique=True, nullable=False)
 class PreferenciasVisuales(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     usuario_id = db.Column(db.Integer, db.ForeignKey("usuario.id"), unique=True, nullable=False)
@@ -167,7 +171,7 @@ def racha_del_usuario(usuario):
         dia -= timedelta(days=1)
     return racha
 def leer_peso(texto):
-    """Peso en kg (con un decimal) o None si no es válido."""
+
     try:
         valor = float(str(texto).replace(",", "."))
     except ValueError:
@@ -175,7 +179,7 @@ def leer_peso(texto):
     return round(valor, 1) if PESO_MIN <= valor <= PESO_MAX else None
 
 def leer_altura(texto):
-    """Altura en cm (entera) o None si no es válida."""
+
     texto = str(texto).strip()
     if not texto.isdigit():
         return None
@@ -183,7 +187,6 @@ def leer_altura(texto):
     return valor if ALTURA_MIN <= valor <= ALTURA_MAX else None
 
 def datos_imc(usuario):
-    """IMC aproximado y su categoría, o None si falta peso o altura."""
     if usuario.peso is None or usuario.altura is None:
         return None
     imc = round(usuario.peso / (usuario.altura / 100) ** 2, 1)
@@ -211,7 +214,6 @@ def admin_requerido(vista):
     return envuelta
 
 def sesion_requerida(vista):
-    """Permite el acceso a usuarios con cuenta y al administrador."""
     @wraps(vista)
     def envuelta(*args, **kwargs):
         if usuario_actual() is None and not session.get("admin"):
@@ -233,7 +235,6 @@ PESO_MIN, PESO_MAX = 20, 300
 ALTURA_MIN, ALTURA_MAX = 100, 250
 
 def migrar_columnas():
-    """Agrega columnas nuevas a tablas que ya existen (create_all no lo hace)."""
     existentes = {columna["name"] for columna in inspect(db.engine).get_columns("usuario")}
     if "peso" not in existentes:
         db.session.execute(text("ALTER TABLE usuario ADD COLUMN peso FLOAT"))
@@ -331,9 +332,6 @@ REMITENTE_CORREO = "activatechimal@gmail.com"  # debe estar verificado en Brevo
 REMITENTE_NOMBRE = "Activate+Chimal"
 
 def enviar_correo(asunto, cuerpo, reply_to=None, destino=None):
-    """Envía un correo con la API HTTP de Brevo (Render bloquea SMTP).
-    Variables de entorno: BREVO_API_KEY y CORREO_CONTACTO (destino por defecto).
-    Devuelve True si se envió, False si no está configurado o falló."""
     api_key = os.environ.get("BREVO_API_KEY")
     destino = destino or os.environ.get("CORREO_CONTACTO")
     if not api_key or not destino:
@@ -502,8 +500,6 @@ AVATAR_PREDETERMINADO = {
 }
 
 def limpiar_avatar(entrada):
-    """Devuelve un avatar completo y válido: lo desconocido se cambia por el valor predeterminado.
-    Devuelve None si la entrada no es un objeto JSON."""
     if not isinstance(entrada, dict):
         return None
     limpio = {"colores": {}}
@@ -519,7 +515,6 @@ def limpiar_avatar(entrada):
     return limpio
 
 def avatar_desde_texto(texto):
-    """Lee el JSON guardado en la base de datos; si falta o está dañado, usa el predeterminado."""
     try:
         limpio = limpiar_avatar(json.loads(texto)) if texto else None
     except (TypeError, ValueError):
@@ -556,8 +551,6 @@ def guardar_avatar():
 CLASIFICACION_TOP = 10
 
 def dias_completos_por_usuario(usuarios):
-    """{id de usuario: fechas en las que completó toda su serie}, con una sola consulta a Progreso.
-    Equivale a progreso_del_dia(...)["completado"], pero sin una consulta por día."""
     hechas = {}
     for f in Progreso.query.all():
         dia = hechas.setdefault(f.usuario_id, {}).setdefault(f.fecha, {})
@@ -572,7 +565,7 @@ def dias_completos_por_usuario(usuarios):
     return completos
 
 def racha_actual_de(dias, hoy):
-    """Misma regla que racha_del_usuario: si hoy aún no se completa, la racha cuenta desde ayer."""
+
     dia = hoy if hoy in dias else hoy - timedelta(days=1)
     racha = 0
     while dia in dias:
@@ -590,7 +583,6 @@ def mejor_racha_de(dias):
     return mejor
 
 def asignar_posiciones(filas, clave):
-    """Posición 1, 2, 3...; quienes empatan comparten posición."""
     posicion = 0
     anterior = object()
     for i, fila in enumerate(filas, start=1):
@@ -815,7 +807,6 @@ def registrar_pasos():
     return redirect(url_for("contador_pasos"))
 # ---------- Mi rutina ----------
 def respuestas_rutina_guardadas(usuario):
-    """Respuestas guardadas del cuestionario (ya validadas) o None si no hay o están dañadas."""
     fila = RutinaUsuario.query.filter_by(usuario_id=usuario.id).first()
     if fila is None:
         return None
@@ -886,7 +877,6 @@ VARIABLES_PERSONALIZABLES = (
 COLOR_HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
 
 def limpiar_preferencias(entrada):
-    """Deja sólo temas válidos, variables conocidas y colores hexadecimales de 6 dígitos."""
     if not isinstance(entrada, dict):
         return None
     tema = entrada.get("tema")
@@ -938,11 +928,11 @@ def borrar_cuenta(usuario):
     PreferenciasVisuales.query.filter_by(usuario_id=usuario.id).delete()
     AvatarUsuario.query.filter_by(usuario_id=usuario.id).delete()
     RutinaUsuario.query.filter_by(usuario_id=usuario.id).delete()
+    TokenApp.query.filter_by(usuario_id=usuario.id).delete()
     db.session.delete(usuario)
     db.session.commit()
 
 def imagen_a_base64(archivo):
-    """Devuelve (data_url, error). La imagen queda guardada como texto base64."""
     tipo = archivo.mimetype
     if tipo not in FIRMAS_IMAGEN:
         return None, "La imagen debe ser PNG, JPG, GIF o WEBP."
@@ -1023,7 +1013,46 @@ def admin_eliminar_usuario(usuario_id):
     borrar_cuenta(usuario)
     flash(f"Se eliminó la cuenta de {correo}.")
     return redirect(url_for("admin_panel"))
+# ---------- App de Android (pasos) ----------
+def usuario_desde_token():
+    encabezado = request.headers.get("Authorization", "")
+    if not encabezado.startswith("Bearer "):
+        return None
+    fila = TokenApp.query.filter_by(token=encabezado[len("Bearer "):].strip()).first()
+    return db.session.get(Usuario, fila.usuario_id) if fila else None
 
+@app.route("/api/login", methods=["POST"])
+def api_login():
+    datos = request.get_json(silent=True) or {}
+    correo = str(datos.get("correo", "")).strip().lower()
+    password = str(datos.get("password", ""))
+    usuario = Usuario.query.filter_by(correo=correo).first()
+    if usuario is None or not check_password_hash(usuario.password_hash, password):
+        return jsonify(error="Correo o contraseña incorrectos."), 401
+    token = secrets.token_hex(32)
+    db.session.add(TokenApp(usuario_id=usuario.id, token=token))
+    db.session.commit()
+    return jsonify(token=token, nombre=usuario.nombre)
+
+@app.route("/api/pasos", methods=["POST"])
+def api_pasos():
+    usuario = usuario_desde_token()
+    if usuario is None:
+        return jsonify(error="No autorizado."), 401
+    datos = request.get_json(silent=True) or {}
+    try:
+        pasos = int(datos.get("pasos", -1))
+    except (TypeError, ValueError):
+        pasos = -1
+    if pasos < 0:
+        return jsonify(error="Pasos no válidos."), 400
+    pasos = min(pasos, MAX_PASOS_DIA)
+    hoy = date.today()
+    # La app manda el total de HOY. Se reemplaza lo que hubiera de hoy para no duplicar.
+    RegistroPasos.query.filter_by(usuario_id=usuario.id, fecha=hoy).delete()
+    db.session.add(RegistroPasos(usuario_id=usuario.id, fecha=hoy, pasos=pasos))
+    db.session.commit()
+    return jsonify(ok=True, total=pasos)
 if __name__ == "__main__":
     app.run(host="0.0.0.0", debug=True)
     
