@@ -790,20 +790,8 @@ def contador_pasos():
 @app.route("/pasos/registrar", methods=["POST"])
 @login_requerido
 def registrar_pasos():
-    usuario = usuario_actual()
-    try:
-        cantidad = int(request.form.get("pasos", "0"))
-    except ValueError:
-        cantidad = 0
-    if cantidad <= 0:
-        flash("Escribe un número válido de pasos.")
-        return redirect(url_for("contador_pasos"))
-    ya_hoy = pasos_del_dia(usuario, date.today())["total"]
-    if ya_hoy + cantidad > MAX_PASOS_DIA:
-        flash(f"Hoy ya llevas {ya_hoy:,} pasos. El máximo por día es {MAX_PASOS_DIA:,}.")
-        return redirect(url_for("contador_pasos"))
-    db.session.add(RegistroPasos(usuario_id=usuario.id, fecha=date.today(), pasos=cantidad))
-    db.session.commit()
+    # Los pasos ahora llegan solos desde la app del celular
+    flash("Los pasos se registran automáticamente desde la app del celular.")
     return redirect(url_for("contador_pasos"))
 # ---------- Mi rutina ----------
 def respuestas_rutina_guardadas(usuario):

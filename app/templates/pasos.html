@@ -11,10 +11,8 @@
 <p>¡Meta de pasos cumplida!</p>
 {% endif %}
 
-<form action="{{ url_for('registrar_pasos') }}" method="POST">
-    <input type="number" name="pasos" min="1" max="{{ maximo }}" inputmode="numeric" placeholder="Pasos que diste" required>
-    <button class="bc" type="submit">Sumar</button>
-</form>
+<p>Tus pasos se registran solos desde la app del celular.</p>
+<p><a href="{{ url_for('static', filename='contador-pasos.apk') }}" download>Descargar la app para Android</a></p>
 
 <h2>Historial</h2>
 <table class="tabla-clasificacion">
