@@ -1,10 +1,4 @@
-/* ==========================================================
-   Variables de tema y personalización
-   Tema oscuro = valores por defecto (los originales de la app).
-   Tema claro = html[data-tema="claro"].
-   La personalización del usuario (tema.js) sobrescribe estas
-   variables en el elemento <html> con estilos en línea.
-   ========================================================== */
+
 :root {
     --fondo: #0E1116;
     --superficie: #14181F;
@@ -727,7 +721,6 @@ body {
     border: 2px solid var(--acento);
 }
 
-/* Clasificación */
 .clasif-tabs {
     display: flex;
     justify-content: center;
@@ -1116,9 +1109,7 @@ body.acceso {
     pointer-events: none;
 }
 
-/* ==========================================================
-   Perfil: cambiar tema y personalizar
-   ========================================================== */
+
 .selector-tema {
     display: flex;
     justify-content: center;
@@ -1175,9 +1166,6 @@ body.acceso {
     cursor: pointer;
 }
 
-/* ==========================================================
-   Imágenes vectoriales: capas por tono (i0 = más oscuro … i5 = blanco)
-   ========================================================== */
 .arte .i0 { fill: var(--img-0); stroke: var(--img-0); stroke-width: 1.2; stroke-linejoin: round; }
 .arte .i1 { fill: var(--img-1); stroke: var(--img-1); stroke-width: 1.2; stroke-linejoin: round; }
 .arte .i2 { fill: var(--img-2); stroke: var(--img-2); stroke-width: 1.2; stroke-linejoin: round; }
@@ -1185,9 +1173,7 @@ body.acceso {
 .arte .i4 { fill: var(--img-4); stroke: var(--img-4); stroke-width: 1.2; stroke-linejoin: round; }
 .arte .i5 { fill: var(--img-5); stroke: var(--img-5); stroke-width: 1.2; stroke-linejoin: round; }
 
-/* ==========================================================
-   Noticias y panel de administración
-   ========================================================== */
+
 .noticias {
     max-width: 640px;
     margin: 20px auto;
@@ -1294,9 +1280,7 @@ button, input, select {
     margin-top: 28px;
 }
 
-/* ==========================================================
-   Prevención: ayuda por consumo de sustancias
-   ========================================================== */
+
 .ayuda-consumo {
     max-width: 720px;
     margin: 24px auto 40px;
@@ -1382,9 +1366,7 @@ button, input, select {
     }
 }
 
-/* ==========================================================
-   Mi rutina (generador de rutinas personalizadas)
-   ========================================================== */
+
 .rut-aviso {
     max-width: 640px;
     margin: 16px auto;
@@ -1792,7 +1774,7 @@ button, input, select {
     transform-origin: 43% 63%;
 }
 
-/* ----- Estados de la animación (el orden importa) ----- */
+
 .salir-anim:hover {
     --door-transform: rotateY(28deg);
     --person-transform: translateX(2px);
@@ -1864,7 +1846,7 @@ button, input, select {
     from { transform: rotate(0deg) scale(1.3); }
     to   { transform: rotate(359deg) scale(1.3); }
 }
-/* ----- Modo oscuro del botón "Cerrar sesión" ----- */
+
 html:not([data-tema="claro"]) .salir-anim::before {
     background: var(--superficie);
     box-shadow: 0 0 0 2px var(--acento);
@@ -1883,16 +1865,12 @@ html:not([data-tema="claro"]) .salir-anim.logged-out .salir-texto {
     color: #ff6b6b;
 }
 
-/* ==========================================================
-   Gato que abraza la tarjeta de inicio de sesión
-   Al enfocar la contraseña, las patitas de arriba se posan
-   en la frente y los ojos se cierran
-   ========================================================== */
+
 .tarjeta-acceso {
     position: relative;
     padding: 62px 16px 14px;
 }
-/* Tarjeta más compacta */
+
 .tarjeta-acceso .logo {
     width: 64px;
     margin-bottom: 2px;
@@ -1954,7 +1932,7 @@ html:not([data-tema="claro"]) .salir-anim.logged-out .salir-texto {
     background: #ff8fa3;
     transform: translate(-50%, -50%);
 }
-/* Patitas delanteras */
+
 .pata-izq {
     left: 0;
     top: 42%;
@@ -1965,7 +1943,7 @@ html:not([data-tema="claro"]) .salir-anim.logged-out .salir-texto {
     top: 42%;
     transform: translate(-50%, -50%);
 }
-/* Patitas traseras, a la altura del botón */
+
 .pata-tras {
     width: 34px;
     height: 22px;
@@ -1975,7 +1953,7 @@ html:not([data-tema="claro"]) .salir-anim.logged-out .salir-texto {
     height: 8px;
     top: 60%;
 }
-/* Dedos de la patita trasera: tres almohadillas en fila */
+
 .pata-tras::before {
     content: "";
     position: absolute;
@@ -2000,7 +1978,7 @@ html:not([data-tema="claro"]) .salir-anim.logged-out .salir-texto {
     top: 71%;
     transform: translate(-50%, -50%);
 }
-/* Patitas posadas en la frente, arriba de los ojos cerrados */
+
 .tarjeta-acceso.tapando .pata-izq {
     left: 50%;
     top: -28px;
@@ -2012,9 +1990,6 @@ html:not([data-tema="claro"]) .salir-anim.logged-out .salir-texto {
     transform: translate(calc(-50% + 18px), -50%);
 }
 
-/* ==========================================================
-   Lámpara de cordón (nueva). Variables de color, luz y lámpara.
-   ========================================================== */
 :root,
 [data-color="amber"] {
   --lamp-accent: #ffab3d;
@@ -2082,7 +2057,7 @@ html:not([data-tema="claro"]) .salir-anim.logged-out .salir-texto {
 }
 
 
-/* Ambient Radial Glow on Room Wall */
+
 .ambient-glow {
   position: fixed;
   inset: 0;
@@ -2098,7 +2073,6 @@ body[data-on="true"] .ambient-glow {
 }
 
 
-/* Lamp Stage */
 .lamp-stage {
   flex: 1 1 420px;
   display: flex;
@@ -2151,7 +2125,6 @@ body[data-on="true"] .reflector-detail {
   opacity: .95;
 }
 
-/* Volumetric Light Beam (Inside SVG) */
 .svg-light-beam {
   opacity: 0;
   visibility: hidden;
@@ -2179,7 +2152,7 @@ body[data-on="true"] .svg-light-beam {
   }
 }
 
-/* Shade Reflector States */
+
 .shade-reflector-off {
   opacity: 1;
 }
@@ -2193,7 +2166,7 @@ body[data-on="true"] .shade-reflector-on {
   opacity: 1;
 }
 
-/* Bulb Glow */
+
 .bulb-glow-core {
   opacity: 0;
   transition: opacity 0.3s ease;
@@ -2254,7 +2227,6 @@ body[data-on="true"] .bulb-filament {
   filter: drop-shadow(0 0 6px var(--lamp-accent));
 }
 
-/* Elastic String & Bead Handle */
 .elastic-cord-path {
   transition: stroke 0.3s ease;
 }
@@ -2296,7 +2268,6 @@ body[data-on="true"] .bead-aura {
   }
 }
 
-/* Pull Tooltip */
 .cord-tooltip {
   position: absolute;
   top: 360px;
@@ -2347,9 +2318,7 @@ body[data-on="true"] .cord-tooltip {
   }
 }
 
-/* Form Stage */
 
-/* Ajustes para integrarla con la tarjeta de acceso */
 .escena > .lamp-stage {
     flex: none;
     margin-top: 10px;
@@ -2358,7 +2327,7 @@ body[data-on="true"] .cord-tooltip {
     width: 320px;
     height: 416px;
 }
-/* En celular: que el arrastre del cordón no mueva ni recargue la página */
+
 .lamp-svg,
 .lamp-wrapper,
 .lamp-stage {
@@ -2388,10 +2357,7 @@ body {
     }
 }
 
-/* ==========================================================
-   Recuperación de contraseña: fondo animado, tarjeta, código en cajitas,
-   sobre volando y estados de envío
-   ========================================================== */
+
 .fondo-recuperar {
     position: fixed;
     inset: 0;
@@ -2460,7 +2426,7 @@ body {
 .tarjeta-recuperar form { animation-delay: .1s; }
 .tarjeta-recuperar .volver { animation-delay: .18s; }
 
-/* Campos */
+
 .campo {
     display: block;
     text-align: left;
@@ -2493,7 +2459,6 @@ body {
     box-shadow: 0 0 0 4px var(--brillo-acento);
 }
 
-/* Código de 6 dígitos en cajitas (el input real va encima, transparente) */
 .cajas-codigo {
     position: relative;
     display: flex;
@@ -2540,7 +2505,7 @@ body {
     box-shadow: none;
 }
 
-/* Medidor de fuerza */
+
 .medidor {
     height: 6px;
     border-radius: 6px;
@@ -2562,7 +2527,7 @@ body {
     text-align: left;
 }
 
-/* Botón principal con estados */
+
 .bc-recuperar {
     position: relative;
     overflow: hidden;
@@ -2628,7 +2593,7 @@ body {
     transform: translate(-50%, -50%) scale(1);
 }
 
-/* Mensajes de Flask */
+
 .tarjeta-recuperar .mensaje-flash {
     font-size: 14px;
     padding: 10px 12px;
@@ -2650,7 +2615,7 @@ body {
     text-decoration: underline;
 }
 
-/* Gato: al enviar, rebota contento; al escribir la contraseña, tapa sus ojos */
+
 .tarjeta-recuperar.enviando .gato-cabeza {
     animation: rebote .6s ease 2;
 }
@@ -2670,7 +2635,6 @@ body {
     animation: volar 1.1s cubic-bezier(.45, 0, .8, .4) forwards;
 }
 
-/* Gato del formulario de código: que se vea su cabeza completa */
 .tarjeta-recuperar .gato {
     z-index: 3;
 }
@@ -2708,5 +2672,174 @@ body {
     .tarjeta-recuperar * {
         animation-duration: .01ms !important;
         animation-iteration-count: 1 !important;
+    }
+}
+
+
+
+.boton-eliminar {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 12px 26px;
+    overflow: visible;
+    letter-spacing: .5px;
+}
+.boton-eliminar:disabled {
+    cursor: default;
+}
+.contenido-eliminar {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+.boton-eliminar .bote {
+    width: 22px;
+    height: 26px;
+    flex: none;
+    overflow: visible;
+    fill: none;
+    stroke: var(--boton-texto);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.boton-eliminar .bote .tapa rect:first-child {
+    fill: var(--boton-texto);
+    stroke: none;
+}
+.boton-eliminar .bote .tapa {
+    transform-box: fill-box;
+    transform-origin: 0% 100%;
+}
+.boton-eliminar .palabra {
+    display: inline-flex;
+}
+
+.boton-eliminar .bote {
+    position: relative;
+    z-index: 3;
+}
+.boton-eliminar .bote .cuerpo {
+    fill: var(--boton-sombra);
+}
+.boton-eliminar .letra {
+    display: inline-block;
+}
+
+
+.boton-eliminar.borrando {
+    box-shadow: 0 6px 20px rgba(200, 60, 60, .35), inset 0 -4px 0 var(--boton-sombra);
+}
+.boton-eliminar.borrando .letra {
+    animation: caer-letra .6s cubic-bezier(.4, 0, .8, .6) forwards;
+    animation-delay: calc(var(--i) * 90ms + 120ms);
+}
+.boton-eliminar.borrando .tapa {
+    animation: abrir-tapa 1.3s ease both;
+}
+.boton-eliminar.borrando .bote {
+    animation: sacudir-bote .5s ease 1.25s both;
+}
+
+@keyframes caer-letra {
+    0%   { transform: none; }
+    15%  { transform: translate(calc(var(--dx) * -.35), -4px) rotate(-6deg); }
+    100% { transform: translate(calc(var(--dx) * -1), 10px) rotate(10deg) scale(.6); }
+}
+@keyframes abrir-tapa {
+    0%   { transform: rotate(0); }
+    25%  { transform: rotate(-42deg) translateY(-2px); }
+    75%  { transform: rotate(-42deg) translateY(-2px); }
+    100% { transform: rotate(0); }
+}
+@keyframes sacudir-bote {
+    0%, 100% { transform: rotate(0); }
+    20% { transform: rotate(-6deg); }
+    40% { transform: rotate(6deg); }
+    60% { transform: rotate(-4deg); }
+    80% { transform: rotate(3deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .boton-eliminar.borrando .letra,
+    .boton-eliminar.borrando .tapa,
+    .boton-eliminar.borrando .bote {
+        animation-duration: .01ms !important;
+        animation-delay: 0s !important;
+    }
+}
+
+
+.boton-enviar {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 150px;
+    padding: 12px 26px;
+    overflow: hidden;
+}
+.boton-enviar:disabled {
+    cursor: default;
+}
+.contenido-enviar {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 22px;
+}
+.boton-enviar .avion {
+    width: 22px;
+    height: 22px;
+    flex: none;
+    transform: rotate(35deg);
+    fill: none;
+    stroke: var(--boton-texto);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform .3s ease;
+}
+.boton-enviar .texto-enviar {
+    font-size: 15px;
+    font-weight: bold;
+    transition: opacity .3s ease, transform .3s ease;
+}
+.boton-enviar.volando .texto-enviar {
+    opacity: 0;
+    transform: translateX(14px);
+}
+.boton-enviar.volando .avion {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    margin: -11px 0 0 -11px;
+    animation: volar-avion 1.6s ease-in-out infinite;
+}
+.boton-enviar.volando .contenido-enviar {
+    width: 22px;
+}
+.boton-enviar.volando {
+    animation: pulso-boton 1.6s ease-in-out infinite;
+}
+
+@keyframes volar-avion {
+    0%   { transform: translate(-26px, 3px) rotate(38deg); }
+    25%  { transform: translate(-8px, -4px) rotate(42deg); }
+    50%  { transform: translate(12px, -7px) rotate(44deg); }
+    75%  { transform: translate(26px, -1px) rotate(40deg); }
+    100% { transform: translate(-26px, 3px) rotate(38deg); }
+}
+@keyframes pulso-boton {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(155, 84, 43, .5); }
+    50%      { box-shadow: 0 0 0 8px rgba(155, 84, 43, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .boton-enviar.volando,
+    .boton-enviar.volando .avion {
+        animation-duration: 3s !important;
     }
 }

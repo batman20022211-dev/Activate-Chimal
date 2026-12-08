@@ -84,30 +84,38 @@
 </div>
 
 <h2>Eliminar cuenta</h2>
-<form action="{{ url_for('eliminar_cuenta') }}" method="POST" onsubmit="return confirm('¿Seguro que quieres eliminar tu cuenta? No se puede deshacer.')">
+<form id="formEliminar" action="{{ url_for('eliminar_cuenta') }}" method="POST">
     <input type="password" name="password" placeholder="Tu contraseña" required>
     <br><br>
     <input type="text" name="confirmacion" placeholder="Escribe ELIMINAR" required>
     <br><br>
-    <button class="bc" type="submit">Eliminar</button>
+    <button class="bc boton-eliminar" type="submit" id="btnEliminar" aria-label="Eliminar cuenta">
+        <span class="contenido-eliminar">
+            <svg class="bote" viewBox="0 0 40 46" aria-hidden="true">
+                <g class="tapa"><rect x="4" y="7" width="32" height="5" rx="2.5"/><rect x="15" y="2" width="10" height="6" rx="2"/></g>
+                <path class="cuerpo" d="M8 14 L11 42 Q11.4 44 13.5 44 H26.5 Q28.6 44 29 42 L32 14 Z"/>
+                <path class="rayas" d="M16 20 V37 M20 20 V37 M24 20 V37"/>
+            </svg>
+            <span class="palabra" aria-hidden="true"><span class="letra" style="--i:0;--dx:27px">E</span><span class="letra" style="--i:1;--dx:39px">l</span><span class="letra" style="--i:2;--dx:51px">i</span><span class="letra" style="--i:3;--dx:63px">m</span><span class="letra" style="--i:4;--dx:75px">i</span><span class="letra" style="--i:5;--dx:87px">n</span><span class="letra" style="--i:6;--dx:99px">a</span><span class="letra" style="--i:7;--dx:111px">r</span></span>
+        </span>
+    </button>
 </form>
 <div class="cerrar-sesion">
     <a class="salir-anim" href="{{ url_for('salir') }}">
         <span class="salir-texto">Cerrar sesión</span>
 
-        <!-- marco de la puerta -->
         <svg class="marco-puerta" viewBox="0 0 100 100">
             <path d="M93.4 86.3H58.6c-1.9 0-3.4-1.5-3.4-3.4V17.1c0-1.9 1.5-3.4 3.4-3.4h34.8c1.9 0 3.4 1.5 3.4 3.4v65.8c0 1.9-1.5 3.4-3.4 3.4z" />
             <path class="flash" d="M40.5 43.7L26.6 31.4l-2.5 6.7zM41.9 50.4l-19.5-4-1.4 6.3zM40 57.4l-17.7 3.9 3.9 5.7z" />
         </svg>
 
-        <!-- puerta -->
+
         <svg class="puerta" viewBox="0 0 100 100">
             <path d="M93.4 86.3H58.6c-1.9 0-3.4-1.5-3.4-3.4V17.1c0-1.9 1.5-3.4 3.4-3.4h34.8c1.9 0 3.4 1.5 3.4 3.4v65.8c0 1.9-1.5 3.4-3.4 3.4z" />
             <circle cx="66" cy="50" r="3.7" />
         </svg>
 
-        <!-- persona -->
+
         <svg class="persona" viewBox="0 0 100 100">
             <circle cx="52.1" cy="32.4" r="6.4" />
             <path d="M50.7 62.8c-1.2 2.5-3.6 5-7.2 4-3.2-.9-4.9-3.5-4-7.8.7-3.4 3.1-13.8 4.1-15.8 1.7-3.4 1.6-4.6 7-3.7 4.3.7 4.6 2.5 4.3 5.4-.4 3.7-2.8 15.1-4.2 17.9z" />
@@ -201,6 +209,33 @@
 
     pintarTema();
     pintarCampos();
+})();
+</script>
+<script>
+(function () {
+    var form = document.getElementById("formEliminar");
+    var btn = document.getElementById("btnEliminar");
+    var enviando = false;
+
+    // La validación del navegador ya corrió. Luego pedimos confirmación, mostramos la animación y enviamos.
+    form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (enviando) return;
+        if (!confirm("¿Seguro que quieres eliminar tu cuenta? No se puede deshacer.")) return;
+        enviando = true;
+
+        // Medimos dónde está el bote y cada letra, para que las letras viajen exactamente hasta él
+        var rectBote = btn.querySelector(".bote").getBoundingClientRect();
+        var centroBote = rectBote.left + rectBote.width / 2;
+        btn.querySelectorAll(".letra").forEach(function (letra) {
+            var r = letra.getBoundingClientRect();
+            letra.style.setProperty("--dx", Math.max(0, r.left + r.width / 2 - centroBote) + "px");
+        });
+
+        btn.classList.add("borrando");
+        btn.disabled = true;
+        setTimeout(function () { form.submit(); }, 1700);
+    });
 })();
 </script>
 {% endblock %}
