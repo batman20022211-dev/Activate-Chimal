@@ -3,26 +3,84 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="google" content="notranslate">
     <title>Recuperar cuenta</title>
     <meta name="sesion-iniciada" content="{{ 'si' if session.get('usuario_id') else 'no' }}">
     <script src="{{ url_for('static', filename='tema.js') }}"></script>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-<body>
+<body class="acceso">
+<div class="fondo-recuperar" aria-hidden="true"><span></span><span></span><span></span></div>
+<main class="escena-recuperar">
+  <div class="tarjeta-acceso tarjeta-recuperar" id="tarjeta">
+    <div class="gato" aria-hidden="true">
+      <svg class="gato-cabeza" viewBox="0 0 120 90">
+                <polygon points="18,34 22,6 46,24" fill="#fff"/>
+                <polygon points="102,34 98,6 74,24" fill="#fff"/>
+                <polygon points="25,28 27,14 39,24" fill="#ffb3c1"/>
+                <polygon points="95,28 93,14 81,24" fill="#ffb3c1"/>
+                <ellipse cx="60" cy="52" rx="44" ry="34" fill="#fff"/>
+                <ellipse cx="30" cy="60" rx="6" ry="3.5" fill="#ff8fa3" opacity=".7"/>
+                <ellipse cx="90" cy="60" rx="6" ry="3.5" fill="#ff8fa3" opacity=".7"/>
+                <g class="ojos-abiertos">
+                    <circle cx="42" cy="48" r="7" fill="#1b1b1b"/>
+                    <circle cx="78" cy="48" r="7" fill="#1b1b1b"/>
+                    <circle cx="44" cy="46" r="2.2" fill="#fff"/>
+                    <circle cx="80" cy="46" r="2.2" fill="#fff"/>
+                </g>
+                <g class="ojos-cerrados" fill="none" stroke="#1b1b1b" stroke-width="2.2" stroke-linecap="round">
+                    <path d="M35 48 Q42 54 49 48"/>
+                    <path d="M71 48 Q78 54 85 48"/>
+                </g>
+                <ellipse cx="60" cy="58" rx="3.2" ry="2.2" fill="#ff5c7a"/>
+                <path d="M54 63 Q60 68 66 63" fill="none" stroke="#1b1b1b" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+      <span class="pata pata-izq"></span>
+      <span class="pata pata-der"></span>
+      <span class="pata pata-tras pata-tras-izq"></span>
+      <span class="pata pata-tras pata-tras-der"></span>
+    </div>
+    <svg class="sobre" viewBox="0 0 80 56" aria-hidden="true">
+      <rect x="2" y="2" width="76" height="52" rx="8" fill="#ffffff"/>
+      <path d="M5 9 L40 34 L75 9" fill="none" stroke="#ff8fa3" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
     <h1>Recuperar cuenta</h1>
+    <p class="subtitulo">Te enviaremos un código de 6 dígitos a tu correo.</p>
     {% for mensaje in get_flashed_messages() %}
-    <p>{{ mensaje }}</p>
+    <p class="mensaje-flash">{{ mensaje }}</p>
     {% endfor %}
-    <form action="{{ url_for('recuperar') }}" method="POST">
-    <table class="tablai">
-        <tr>
-            <td><label for="correo">Correo electrónico:</label></td>
-            <td><input type="email" id="correo" name="correo" required></td>
-        </tr>
-    </table>
-    <br>
-    <button class="bc" type="submit">Enviar código</button>
+    <form id="formRecuperar" action="{{ url_for('recuperar') }}" method="POST">
+      <label class="campo" for="correo">
+        <span>Correo electrónico</span>
+        <input type="email" id="correo" name="correo" placeholder="tu@correo.com" autocomplete="email" required>
+      </label>
+      <button class="bc-recuperar" type="submit" id="btnEnviar">
+        <span class="btn-texto">Enviar código</span>
+        <svg class="btn-check" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </button>
     </form>
-    <a href="{{ url_for('sesion') }}">Volver a iniciar sesión</a>
+    <a class="volver" href="{{ url_for('sesion') }}">← Volver a iniciar sesión</a>
+  </div>
+</main>
+<script>
+(function () {
+  const tarjeta = document.getElementById("tarjeta");
+  const form = document.getElementById("formRecuperar");
+  const btn = document.getElementById("btnEnviar");
+  let enviando = false;
+
+  // Las validaciones del navegador ya corrieron; aquí solo mostramos la animación y luego enviamos
+  form.addEventListener("submit", (e) => {
+    if (enviando) { e.preventDefault(); return; }
+    e.preventDefault();
+    enviando = true;
+    tarjeta.classList.add("enviando");
+    btn.classList.add("cargando");
+    btn.disabled = true;
+    setTimeout(() => { btn.classList.remove("cargando"); btn.classList.add("listo"); }, 900);
+    setTimeout(() => form.submit(), 1400);
+  });
+})();
+</script>
 </body>
 </html>

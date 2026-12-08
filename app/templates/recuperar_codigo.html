@@ -3,30 +3,138 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="google" content="notranslate">
     <title>Nueva contraseña</title>
     <meta name="sesion-iniciada" content="{{ 'si' if session.get('usuario_id') else 'no' }}">
     <script src="{{ url_for('static', filename='tema.js') }}"></script>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-<body>
+<body class="acceso">
+<div class="fondo-recuperar" aria-hidden="true"><span></span><span></span><span></span></div>
+<main class="escena-recuperar">
+  <div class="tarjeta-acceso tarjeta-recuperar" id="tarjeta">
+    <div class="gato" aria-hidden="true">
+      <svg class="gato-cabeza" viewBox="0 0 120 90">
+                <polygon points="18,34 22,6 46,24" fill="#fff"/>
+                <polygon points="102,34 98,6 74,24" fill="#fff"/>
+                <polygon points="25,28 27,14 39,24" fill="#ffb3c1"/>
+                <polygon points="95,28 93,14 81,24" fill="#ffb3c1"/>
+                <ellipse cx="60" cy="52" rx="44" ry="34" fill="#fff"/>
+                <ellipse cx="30" cy="60" rx="6" ry="3.5" fill="#ff8fa3" opacity=".7"/>
+                <ellipse cx="90" cy="60" rx="6" ry="3.5" fill="#ff8fa3" opacity=".7"/>
+                <g class="ojos-abiertos">
+                    <circle cx="42" cy="48" r="7" fill="#1b1b1b"/>
+                    <circle cx="78" cy="48" r="7" fill="#1b1b1b"/>
+                    <circle cx="44" cy="46" r="2.2" fill="#fff"/>
+                    <circle cx="80" cy="46" r="2.2" fill="#fff"/>
+                </g>
+                <g class="ojos-cerrados" fill="none" stroke="#1b1b1b" stroke-width="2.2" stroke-linecap="round">
+                    <path d="M35 48 Q42 54 49 48"/>
+                    <path d="M71 48 Q78 54 85 48"/>
+                </g>
+                <ellipse cx="60" cy="58" rx="3.2" ry="2.2" fill="#ff5c7a"/>
+                <path d="M54 63 Q60 68 66 63" fill="none" stroke="#1b1b1b" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+      <span class="pata pata-izq"></span>
+      <span class="pata pata-der"></span>
+      <span class="pata pata-tras pata-tras-izq"></span>
+      <span class="pata pata-tras pata-tras-der"></span>
+    </div>
+    <svg class="sobre" viewBox="0 0 80 56" aria-hidden="true">
+      <rect x="2" y="2" width="76" height="52" rx="8" fill="#ffffff"/>
+      <path d="M5 9 L40 34 L75 9" fill="none" stroke="#ff8fa3" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
     <h1>Nueva contraseña</h1>
+    <p class="subtitulo">Te enviamos un código a tu correo. Escríbelo y elige tu nueva contraseña.</p>
     {% for mensaje in get_flashed_messages() %}
-    <p>{{ mensaje }}</p>
+    <p class="mensaje-flash">{{ mensaje }}</p>
     {% endfor %}
-    <form action="{{ url_for('recuperar_codigo') }}" method="POST">
-    <table class="tablai">
-        <tr>
-            <td><label for="codigo">Código de 6 dígitos:</label></td>
-            <td><input type="text" id="codigo" name="codigo" maxlength="6" required></td>
-        </tr>
-        <tr>
-            <td><label for="nueva">Nueva contraseña:</label></td>
-            <td><input type="password" id="nueva" name="nueva" required></td>
-        </tr>
-    </table>
-    <br>
-    <button class="bc" type="submit">Cambiar contraseña</button>
+    <form id="formCodigo" action="{{ url_for('recuperar_codigo') }}" method="POST">
+      <div class="campo">
+        <span>Código de 6 dígitos</span>
+        <div class="cajas-codigo" id="cajas">
+          <i></i><i></i><i></i><i></i><i></i><i></i>
+          <input type="text" id="codigo" name="codigo" maxlength="6" inputmode="numeric"
+                 autocomplete="one-time-code" pattern="[0-9]{6}" aria-label="Código de 6 dígitos" required>
+        </div>
+      </div>
+      <label class="campo" for="nueva">
+        <span>Nueva contraseña</span>
+        <input type="password" id="nueva" name="nueva" autocomplete="new-password" required>
+      </label>
+      <div class="medidor"><div id="barra"></div></div>
+      <p class="ayuda-fuerza" id="fuerza"></p>
+      <button class="bc-recuperar" type="submit" id="btnCambiar">
+        <span class="btn-texto">Cambiar contraseña</span>
+        <svg class="btn-check" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </button>
     </form>
-    <a href="{{ url_for('recuperar') }}">Pedir un código nuevo</a>
+    <a class="volver" href="{{ url_for('recuperar') }}">Pedir un código nuevo</a>
+  </div>
+</main>
+<script>
+(function () {
+  const tarjeta = document.getElementById("tarjeta");
+  const form = document.getElementById("formCodigo");
+  const btn = document.getElementById("btnCambiar");
+  const input = document.getElementById("codigo");
+  const cajas = Array.prototype.slice.call(document.querySelectorAll("#cajas i"));
+  const nueva = document.getElementById("nueva");
+  const barra = document.getElementById("barra");
+  const fuerzaTxt = document.getElementById("fuerza");
+  let enviando = false;
+
+  // Código: rellena las cajitas según lo que se escribe
+  function pintarCodigo() {
+    const v = input.value.replace(/\D/g, "").slice(0, 6);
+    input.value = v;
+    cajas.forEach((c, i) => {
+      c.textContent = v[i] || "";
+      c.classList.toggle("llena", i < v.length);
+      c.classList.toggle("activa", i === v.length && v.length < 6);
+    });
+  }
+  input.addEventListener("input", pintarCodigo);
+  pintarCodigo();
+
+  // El gato tapa sus ojos mientras se escribe la contraseña
+  nueva.addEventListener("focus", () => tarjeta.classList.add("tapando"));
+  nueva.addEventListener("blur", () => tarjeta.classList.remove("tapando"));
+
+  // Medidor de fuerza
+  const niveles = [
+    { txt: "Muy débil", color: "#ff5c5c", p: 15 },
+    { txt: "Débil", color: "#ff9b7a", p: 35 },
+    { txt: "Aceptable", color: "#f5c542", p: 60 },
+    { txt: "Buena", color: "#8fd46a", p: 80 },
+    { txt: "Muy buena", color: "#2e9d6b", p: 100 }
+  ];
+  function medir() {
+    const v = nueva.value;
+    let s = 0;
+    if (v.length >= 8) s++;
+    if (v.length >= 12) s++;
+    if (/[a-zA-Z]/.test(v) && /[0-9]/.test(v)) s++;
+    if (/[^a-zA-Z0-9]/.test(v)) s++;
+    const n = v.length === 0 ? null : niveles[Math.min(s, 4)];
+    barra.style.width = n ? n.p + "%" : "0";
+    barra.style.background = n ? n.color : "";
+    fuerzaTxt.textContent = n ? n.txt : "";
+  }
+  nueva.addEventListener("input", medir);
+
+  // Envío con animación, igual que en la otra pantalla
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (enviando) return;
+    enviando = true;
+    tarjeta.classList.add("enviando");
+    btn.classList.add("cargando");
+    btn.disabled = true;
+    setTimeout(() => { btn.classList.remove("cargando"); btn.classList.add("listo"); }, 900);
+    setTimeout(() => form.submit(), 1400);
+  });
+})();
+</script>
 </body>
 </html>
